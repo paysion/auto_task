@@ -100,7 +100,7 @@ def ocr_watching_video():
     image_bytes = image_utils.encode_png(image)
     res_ocr = ocr_image(image_bytes)
     # print("识别结果：", res_ocr)
-    if "评论" in res_ocr and "分享" in res_ocr:
+    if "查看详情" in res_ocr and "分享" in res_ocr:
         return True
     else:
         return False

@@ -293,7 +293,7 @@ def task_watch_video():
             adb.open_url(url)
             adb.back()
 
-            time.sleep(random.uniform(40, 60))
+            time.sleep(random.uniform(30,40))
 
     print("======✅看视频任务结束……======")
     return True
@@ -397,18 +397,18 @@ def run_tasks():
 
     # 看新闻
     # task_watch_news()
-    safe_run(task_watch_news, "看新闻")
-    time.sleep(10)
+    #safe_run(task_watch_news, "看新闻")
+    #time.sleep(10)
     
     # 听新闻
     # task_listen_news()
-    safe_run(task_listen_news, "听新闻")
-    time.sleep(10)
+    #safe_run(task_listen_news, "听新闻")
+    #time.sleep(10)
 
     # 看直播
     # task_watch_living_video()
-    safe_run(task_watch_living_video, "看直播")
-    time.sleep(10)
+    #safe_run(task_watch_living_video, "看直播")
+    #time.sleep(10)
 
     print(">>> 积分任务执行结束 <<<")
 
