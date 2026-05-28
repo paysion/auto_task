@@ -52,13 +52,6 @@ def logout():
 
 def login(username, password):
     """登录账号"""
-    # todo 检查是否是提示登陆页面
-    print("==[info]==📢正在检查是否有提示登录页面")
-    # 用百度ocr识别文字“登录后才可获得任务积分奖励”
-    ocr_result = ocr.ocr_unlogin_popup()
-    if ocr_result:
-        # 用返回键关闭弹窗
-        adb.back()
     print(f"==[info]==📢准备登录账号：{username}")
     template_paths = [settings.MINE_BTN_PATH, settings.MINE_BTN_02_PATH, settings.MINE_BTN_03_PATH, settings.MINE_BTN_04_PATH]
     x, y, score, path = template_match.find_best_template(adb.screencap(), template_paths)

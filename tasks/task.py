@@ -268,10 +268,10 @@ def task_watch_video():
     adb.tap(450, 450)
     
     # 验证当前页面是否在视频播放界面
-    ocr_watching_video = ocr.ocr_watching_video()
-    if not ocr_watching_video:
-        print("==[error]==❌ 未识别到视频界面，可能未进入视频播放界面")
-        return False
+    # ocr_watching_video = ocr.ocr_watching_video()
+    # if not ocr_watching_video:
+    #     print("==[error]==❌ 未识别到视频界面，可能未进入视频播放界面")
+    #     return False
 
     # todo 怎么确定每个视频的时间长短，目前是固定每过60秒滑一个
     for i in range(12):
@@ -386,7 +386,9 @@ def run_tasks():
     ocr_result = ocr.ocr_unlogin_popup()
     if ocr_result:
         # 点击登录
-        adb.tap(450,920)
+        # adb.tap(450,920)
+        # 关闭弹窗
+        adb.tap(450,1000)
         # 登录当前账号
         account_switcher.login(account['username'], account['password'])
     
@@ -397,18 +399,18 @@ def run_tasks():
 
     # 看新闻
     # task_watch_news()
-    #safe_run(task_watch_news, "看新闻")
-    #time.sleep(10)
+    safe_run(task_watch_news, "看新闻")
+    time.sleep(10)
     
     # 听新闻
     # task_listen_news()
-    #safe_run(task_listen_news, "听新闻")
-    #time.sleep(10)
+    safe_run(task_listen_news, "听新闻")
+    time.sleep(10)
 
     # 看直播
     # task_watch_living_video()
-    #safe_run(task_watch_living_video, "看直播")
-    #time.sleep(10)
+    safe_run(task_watch_living_video, "看直播")
+    time.sleep(10)
 
     print(">>> 积分任务执行结束 <<<")
 

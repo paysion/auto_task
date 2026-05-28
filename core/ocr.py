@@ -94,16 +94,14 @@ def ocr_minutes():
         print("==[info]==📢听新闻任务正在进行中……")
         return "ing", remain
 
-# 识别是否在看视频界面，匹配“评论” “分享”两个词语
+# 裁剪右下角区域，匹配”分享”字样来判断是否在视频界面
 def ocr_watching_video():
     image = adb.screencap()
-    image_bytes = image_utils.encode_png(image)
+    cropped = image_utils.crop(image, 800, 1200, 900, 1550)
+    image_bytes = image_utils.encode_png(cropped)
     res_ocr = ocr_image(image_bytes)
-    # print("识别结果：", res_ocr)
-    if "查看详情" in res_ocr and "分享" in res_ocr:
-        return True
-    else:
-        return False
+    print("识别结果:", res_ocr)
+    return "分享" in res_ocr
 
 # 识别弹出的未登录弹窗
 def ocr_unlogin_popup():
@@ -112,11 +110,12 @@ def ocr_unlogin_popup():
     res_ocr = ocr_image(image_bytes)
     print("识别结果：", res_ocr)
     # 匹配是否有“登录后才可获得任务积分奖励”
-    if "登录后才可获得任务积分奖励" in res_ocr:
+    if "登录后才可获得积分任务奖励" in res_ocr:
         return True
     else:
         return False
     
 
 if __name__ == "__main__":
-    ocr_minutes()
+    # ocr_minutes()
+    ocr_watching_video()
