@@ -1,9 +1,9 @@
 import logging
 import core.adb as adb
 import core.template_match as template_match
-import core.ocr as ocr
 from config.accounts import ACCOUNTS, CURRENT_INDEX
 import config.settings as settings
+from utils.common import safe_run
 
 logger = logging.getLogger(__name__)
 
@@ -121,21 +121,3 @@ def switch_to_next_account():
     CURRENT_INDEX = next_index
 
     logger.info("当前账号已切换为：%s", account['username'])
-
-def safe_run(task_fn, name, retries=3):
-    for i in range(retries):
-        try:
-            logger.info("执行 %s（第 %s 次）", name, i + 1)
-            success = task_fn()
-            if success:
-                logger.success("%s 执行成功", name)
-                return True
-            logger.error("%s 执行失败，重启 App 后重试", name)
-            adb.close_app(settings.DJ_NEWS_PACKAGE)
-            adb.open_app(f"{settings.DJ_NEWS_PACKAGE}/{settings.DJ_NEWS_ACTIVITY}")
-        except Exception as e:
-            logger.error("执行 %s 异常：%s", name, e)
-            adb.close_app(settings.DJ_NEWS_PACKAGE)
-            adb.open_app(f"{settings.DJ_NEWS_PACKAGE}/{settings.DJ_NEWS_ACTIVITY}")
-    logger.error("执行 %s 最终失败，跳过", name)
-    return False

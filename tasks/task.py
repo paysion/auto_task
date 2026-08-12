@@ -9,6 +9,7 @@ import config.settings as settings
 import random
 import utils.account_switcher as account_switcher
 from config.accounts import ACCOUNTS, CURRENT_INDEX
+from utils.common import safe_run
 
 logger = logging.getLogger(__name__)
 
@@ -228,9 +229,10 @@ def task_watch_news():
     adb.tap(380, 175)
 
     for i in range(7):
-        # 7个新闻，每次y轴加99像素看下一个
-        logger.info("新闻坐标 (%s, %s)", 450, 410 + i * 99)
-        adb.tap(450, 410 + i * 99 + 99)
+        # 7个新闻，起始 y 坐标 509，每个下移 99 像素
+        y = 509 + i * 99
+        logger.info("新闻坐标 (%s, %s)", 450, y)
+        adb.tap(450, y)
         logger.info("正在观看第 %s/7 个新闻", i + 1)
 
         # 生成评论
@@ -256,25 +258,6 @@ def task_watch_news():
 
     logger.success("看新闻任务结束……")
     return True
-
-
-def safe_run(task_fn, name, retries=3):
-    for i in range(retries):
-        try:
-            logger.info("执行 %s（第 %s 次）", name, i + 1)
-            success = task_fn()
-            if success:
-                logger.success("%s 执行成功", name)
-                return True
-            logger.error("%s 执行失败，重启 App 后重试", name)
-            adb.close_app(settings.DJ_NEWS_PACKAGE)
-            adb.open_app(f"{settings.DJ_NEWS_PACKAGE}/{settings.DJ_NEWS_ACTIVITY}")
-        except Exception as e:
-            logger.error("执行 %s 异常：%s", name, e)
-            adb.close_app(settings.DJ_NEWS_PACKAGE)
-            adb.open_app(f"{settings.DJ_NEWS_PACKAGE}/{settings.DJ_NEWS_ACTIVITY}")
-    logger.error("执行 %s 最终失败，跳过", name)
-    return False
 
 
 # ------------------------------

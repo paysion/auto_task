@@ -26,6 +26,9 @@ def run_daily():
     schedule.every().day.at("02:00").do(run_all_accounts)
 
     logger.info("每日计划任务已启动，等待执行")
-    while True:
-        schedule.run_pending()
-        time.sleep(1)
+    try:
+        while True:
+            schedule.run_pending()
+            time.sleep(1)
+    except KeyboardInterrupt:
+        logger.info("收到退出信号，定时任务已停止")

@@ -1,11 +1,14 @@
 import cv2
+import numpy as np
 import os
 import logging
+from typing import Optional, Tuple, List
 
 logger = logging.getLogger(__name__)
 
 
-def find_template(screen, template_path, threshold=0.8):
+def find_template(screen: "np.ndarray", template_path: str,
+                  threshold: float = 0.8) -> Tuple[Optional[int], Optional[int], Optional[float]]:
     if not os.path.exists(template_path):
         raise FileNotFoundError(f"模板文件不存在: {template_path}")
 
@@ -35,7 +38,8 @@ def find_template(screen, template_path, threshold=0.8):
     return x, y, max_val
 
 
-def find_template_edge(screen, template_path, threshold=0.5):
+def find_template_edge(screen: "np.ndarray", template_path: str,
+                       threshold: float = 0.5) -> Tuple[Optional[int], Optional[int], Optional[float]]:
     """
     基于边缘的模板匹配（背景颜色随意变化也能匹配稳定）
 
@@ -82,7 +86,8 @@ def find_template_edge(screen, template_path, threshold=0.5):
     return x, y, max_val
 
 
-def find_template_hu(screen, template_path, threshold=0.3):
+def find_template_hu(screen: "np.ndarray", template_path: str,
+                     threshold: float = 0.3) -> Tuple[Optional[int], Optional[int], Optional[float]]:
     """
     使用 Hu 矩（形状匹配）来定位模板位置。
     优点：不在意颜色、亮度、背景，只看轮廓形状。
@@ -153,7 +158,9 @@ def find_template_hu(screen, template_path, threshold=0.3):
     return center_x, center_y, best_score
 
 
-def find_template_robust(screen, template_path, gray_threshold=0.8, edge_threshold=0.5):
+def find_template_robust(screen: "np.ndarray", template_path: str,
+                         gray_threshold: float = 0.8, edge_threshold: float = 0.5
+                         ) -> Tuple[Optional[int], Optional[int], Optional[float]]:
     """
     鲁棒的模板匹配：先尝试普通灰度匹配，失败后降级到边缘匹配。
 
@@ -184,7 +191,8 @@ def find_template_robust(screen, template_path, gray_threshold=0.8, edge_thresho
     return None, None, None
 
 
-def find_best_template(screenshot, template_paths, min_score=0.0):
+def find_best_template(screenshot: "np.ndarray", template_paths: List[str], min_score: float = 0.0
+                       ) -> Tuple[Optional[int], Optional[int], Optional[float], Optional[str]]:
     """
     在多个模板中选择匹配度最高的一个（灰度匹配）
 
@@ -211,9 +219,10 @@ def find_best_template(screenshot, template_paths, min_score=0.0):
     return best_result
 
 
-def find_best_template_robust(screenshot, template_paths,
-                               gray_threshold=0.8, edge_threshold=0.5,
-                               min_score=0.0):
+def find_best_template_robust(screenshot: "np.ndarray", template_paths: List[str],
+                               gray_threshold: float = 0.8, edge_threshold: float = 0.5,
+                               min_score: float = 0.0
+                               ) -> Tuple[Optional[int], Optional[int], Optional[float], Optional[str]]:
     """
     在多个模板中选择匹配度最高的一个（鲁棒策略：灰度 → 边缘降级）
 
@@ -262,7 +271,8 @@ def find_best_template_robust(screenshot, template_paths,
     return best_result
 
 
-def find_button(desc, screenshot, template_paths, min_score=0.6):
+def find_button(desc: str, screenshot: "np.ndarray", template_paths: List[str],
+                min_score: float = 0.6) -> Optional[Tuple[int, int]]:
     """
     查找匹配度最高的按钮，找不到直接失败
 

@@ -2,7 +2,6 @@ opencv-python
 numpy
 requests
 schedule
-pywinauto
 openai
 pyperclip
 python-dotenv

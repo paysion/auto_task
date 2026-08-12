@@ -14,7 +14,8 @@ _token_cache = {}
 # 当前使用的账号索引，0 为默认
 _current_account = 0
 
-def _get_token(account_index):
+def _get_token(account_index: int) -> "str | None":
+    """获取账号 access_token，失败返回 None"""
     global _token_cache
 
     account = OCR_ACCOUNTS[account_index]
@@ -31,19 +32,23 @@ def _get_token(account_index):
         "client_secret": account["secret_key"],
     }
 
-    res = requests.get(url, params=params).json()
-    token = res["access_token"]
-    _token_cache[cache_key] = (token, time.time() + res["expires_in"] - 60)
-    return token
+    try:
+        res = requests.get(url, params=params, timeout=10).json()
+        token = res["access_token"]
+        _token_cache[cache_key] = (token, time.time() + res["expires_in"] - 60)
+        return token
+    except Exception as e:
+        logger.error("获取 OCR token 失败 (账号 %s): %s", account_index, e)
+        return None
 
-def _is_quota_exhausted(res):
+def _is_quota_exhausted(res) -> bool:
     """每天请求限额用完"""
     return res.get("error_code") == 17
 
-def _is_success(res):
+def _is_success(res) -> bool:
     return "words_result" in res
 
-def ocr_image(image_bytes):
+def ocr_image(image_bytes: bytes) -> str:
     global _current_account
 
     img_b64 = base64.b64encode(image_bytes)
@@ -53,9 +58,16 @@ def ocr_image(image_bytes):
     for offset in range(len(OCR_ACCOUNTS)):
         idx = (_current_account + offset) % len(OCR_ACCOUNTS)
         token = _get_token(idx)
+        if token is None:
+            logger.warning("账号 %s 获取 token 失败，切换下一个", idx)
+            continue
         url = f"https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic?access_token={token}"
 
-        res = requests.post(url, data=data, headers=headers).json()
+        try:
+            res = requests.post(url, data=data, headers=headers, timeout=15).json()
+        except Exception as e:
+            logger.warning("账号 %s OCR 请求异常: %s，切换下一个", idx, e)
+            continue
 
         if _is_success(res):
             _current_account = idx

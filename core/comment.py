@@ -25,9 +25,11 @@ def _build_prompt(text):
             4.要有生活气息,不要模板化
             """
 
-def gen_comment(text):
+def gen_comment(text: str) -> str:
     """
     根据新闻内容 / 视频标题生成评论
+
+    :return: 生成的评论，调用失败返回 "unknown"
     """
     # 基本验证
     if not text or not isinstance(text, str) or text.strip() == "":
@@ -37,18 +39,22 @@ def gen_comment(text):
         base_url="https://api.deepseek.com")
 
     prompt = _build_prompt(text)
-    
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=[
-            {"role": "user", "content": prompt},
-        ],
-        stream=False
-    )
-    if response.choices[0] is None:
+
+    try:
+        response = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {"role": "user", "content": prompt},
+            ],
+            stream=False
+        )
+        if response.choices[0] is None:
+            return "unknown"
+        logger.info("生成评论: %s", response.choices[0].message.content)
+        return response.choices[0].message.content
+    except Exception as e:
+        logger.error("DeepSeek API 调用失败: %s", e)
         return "unknown"
-    logger.info("生成评论: %s", response.choices[0].message.content)
-    return response.choices[0].message.content
 
 if __name__ == "__main__":
     demo_text = "国产新能源车销量持续增长，技术创新推动行业升级。"

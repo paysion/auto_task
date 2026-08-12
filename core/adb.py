@@ -6,41 +6,43 @@ import time
 import pyperclip
 import urllib.parse
 import logging
-from config.settings import DEVICE
 import math
+from config.settings import DEVICE
 
 logger = logging.getLogger(__name__)
 
 
-def cmd(cmd):
-    return subprocess.run(f"adb -s {DEVICE} {cmd}", shell=True)
+def cmd(command: str) -> subprocess.CompletedProcess:
+    """执行 ADB 命令，返回码非 0 时记录错误（不抛异常，由上层重试逻辑处理）"""
+    result = subprocess.run(
+        f"adb -s {DEVICE} {command}",
+        shell=True,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        logger.error("ADB 命令失败 (exit %s): %s", result.returncode, result.stderr.strip())
+    return result
+
 
 # 点击
-def tap(x, y):
+def tap(x: int, y: int) -> None:
     cmd(f"shell input tap {x} {y}")
     # 点击后延迟1秒
     logger.info("[adb shell] tap (%s, %s)", x, y)
     time.sleep(random.uniform(3, 4))
 
+
 # 滑动
-def swipe(x1, y1, x2, y2, duration=300):
+def swipe(x1: int, y1: int, x2: int, y2: int, duration: int = 300) -> None:
     cmd(f"shell input swipe {x1} {y1} {x2} {y2} {duration}")
     # 点击后延迟1秒
     logger.info("[adb shell] swipe (%s, %s) -> (%s, %s)", x1, y1, x2, y2)
     time.sleep(random.uniform(1, 2))
 
-# 截图
-def screencap_cv2():
-    """返回OpenCV格式截图"""
-    p = subprocess.Popen(
-        f"adb -s {DEVICE} exec-out screencap -p",
-        shell=True, stdout=subprocess.PIPE
-    )
-    data = p.stdout.read()
-    return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
 
-def screencap():
-    """ 使用ADB对设备截图并返回OpenCV图像 """
+def screencap() -> "np.ndarray":
+    """使用 ADB 对设备截图并返回 OpenCV 图像 (BGR)"""
     try:
         p = subprocess.Popen(
             f"adb -s {DEVICE} exec-out screencap -p",
@@ -57,8 +59,9 @@ def screencap():
     except Exception as e:
         raise RuntimeError(f"[ERROR] 截图失败：{e}")
 
+
 # 模拟真实人类滑动
-def human_swipe():
+def human_swipe() -> None:
     start_y = random.randint(1200, 1500)
     end_y = random.randint(300, 500)
     duration = random.randint(250, 380)
@@ -66,48 +69,46 @@ def human_swipe():
     swipe(500, start_y, 500, end_y, duration)
     time.sleep(random.uniform(0.8, 1.4))
 
+
 # 输入文字
-def input_text(text):
-    """
-    向安卓设备输入文字
-    """
+def input_text(text: str) -> None:
+    """向安卓设备输入文字"""
     adb_cmd = f'shell input text {text}'
     cmd(adb_cmd)
     time.sleep(random.uniform(2, 3))
 
+
 # 返回
-def back():
-    """
-    返回
-    """
+def back() -> None:
+    """返回"""
     cmd(f'shell input keyevent KEYCODE_BACK')
     logger.info("[adb shell] keyevent KEYCODE_BACK")
     time.sleep(random.uniform(1, 2))
 
+
 # 获取剪切板
-def get_clipboard():
-    """
-    直接获取PC剪贴板内容（MuMu与PC共享剪贴板）
-    """
+def get_clipboard() -> str:
+    """直接获取PC剪贴板内容（MuMu与PC共享剪贴板）"""
     try:
         return pyperclip.paste()
     except Exception as e:
         logger.error("获取剪贴板失败: %s", e)
         return ""
 
-# 打开分享链接
-def open_url(url):
-    """使用 ADB 打开链接"""
-    # 检查url是否是https://dj.jxnews.com.cn/开头的
 
+# 打开分享链接
+def open_url(url: str) -> None:
+    """使用 ADB 打开链接"""
     encoded = urllib.parse.quote(url, safe=":/?&=")
     adb_cmd = f'shell am start -a android.intent.action.VIEW -d \\"{encoded}\\""'
     cmd(adb_cmd)
     logger.info("[adb shell] %s", adb_cmd)
     time.sleep(5)
 
+
 # 等待并校验
-def wait_and_tap(desc, x, y, x0, y0, threshold=30, retries=3):
+def wait_and_tap(desc: str, x: int, y: int, x0: int, y0: int,
+                 threshold: int = 30, retries: int = 3) -> bool:
     """
     尝试多次并点击
     :param desc: 描述
@@ -137,23 +138,19 @@ def wait_and_tap(desc, x, y, x0, y0, threshold=30, retries=3):
     logger.error("%s 失败（已尝试 %s 次）", desc, retries)
     return False
 
+
 # 打开应用 adb -s 127.0.0.1:5555 shell am start -n
 # com.jxnews.jxttn/com.zjonline.xsb_main.MainAliasActivity.MainAliasActivityDefault
-def open_app(package_name):
-    """
-    打开应用
-    :param package_name: 包名
-    """
+def open_app(package_name: str) -> None:
+    """打开应用"""
     cmd(f'shell am start -n {package_name}')
     logger.info("[adb shell] am start -n %s", package_name)
     time.sleep(15)
 
+
 # 关闭应用 adb -s 127.0.0.1:5555 shell am force-stop com.jxnews.jxttn
-def close_app(package_name):
-    """
-    关闭应用
-    :param package_name: 包名
-    """
+def close_app(package_name: str) -> None:
+    """关闭应用"""
     cmd(f'shell am force-stop {package_name}')
     logger.info("[adb shell] am force-stop %s", package_name)
     time.sleep(5)
