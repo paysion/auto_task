@@ -1,20 +1,23 @@
 import schedule
 import time
+import logging
 import tasks.task as task
 import config.accounts as accounts
 import utils.account_switcher as account_switcher
+
+logger = logging.getLogger(__name__)
 
 def run_all_accounts():
     """
     执行所有账号的任务
     """
-    print(">>> [Scheduler] 开始执行所有账号任务 <<<")
+    logger.info("[Scheduler] 开始执行所有账号任务")
 
     for _ in range(len(accounts.ACCOUNTS)):
         task.run_tasks()
         account_switcher.switch_to_next_account()
 
-    print(">>> [Scheduler] 所有账号任务执行完毕 <<<\n")
+    logger.info("[Scheduler] 所有账号任务执行完毕")
 
 def run_daily():
     """
@@ -22,7 +25,7 @@ def run_daily():
     """
     schedule.every().day.at("02:00").do(run_all_accounts)
 
-    print(">>> 每日计划任务已启动，等待执行 <<<")
+    logger.info("每日计划任务已启动，等待执行")
     while True:
         schedule.run_pending()
         time.sleep(1)

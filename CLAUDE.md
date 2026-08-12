@@ -41,4 +41,4 @@ python main.py
 3. **`wait_and_tap` 双保险**：`adb.wait_and_tap(desc, 期望x, 期望y, 实际x, 实际y)` — 期望坐标是兜底点击位，实际坐标来自模板匹配，两者欧氏距离 ≤ 阈值（默认 30）才点击，失败自动重试。
 4. **多账号流程**：`CURRENT_INDEX` 是全局状态，`switch_to_next_account` 先 `logout()` 再 `login()` 下一账号。注意 `tasks/task.py` 与 `utils/account_switcher.py` 各自复制了一份 `safe_run`（重复代码）。
 5. **OCR 状态机**：`ocr.ocr_minutes()` 返回 `("done"|"ing"|"unknown", remain)`，听新闻任务据此动态计算等待秒数（`remain*60+5`）。
-6. **日志风格**：统一 `print` 前缀 `==[info]==` / `==[warn]==` / `==[error]==` / `==[success]==` + emoji，新代码沿用此风格，无日志库。
+6. **日志**：标准库 `logging`。入口 `main.py` 调一次 `setup_logging()`（见 `utils/logger.py`，控制台 INFO+，文件 `logs/task.log` DEBUG+）。各模块用 `logger = logging.getLogger(__name__)`，级别映射 `info`/`warning`/`error`/`success`（`logger.success` 是自定义 SUCCESS 级别，`utils/logger.py` 定义）。不要用 `print` 打日志。

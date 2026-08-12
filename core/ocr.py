@@ -1,10 +1,13 @@
 import requests
 import base64
 import time
+import logging
 import utils.text_utils as text_utils
 from config.settings import OCR_ACCOUNTS
 import utils.image_utils as image_utils
 import core.adb as adb
+
+logger = logging.getLogger(__name__)
 
 # 每个账号独立缓存 token：(api_key, secret_key) -> (token, expire)
 _token_cache = {}
@@ -53,21 +56,20 @@ def ocr_image(image_bytes):
         url = f"https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic?access_token={token}"
 
         res = requests.post(url, data=data, headers=headers).json()
-        # print("原始OCR结果：", res)
 
         if _is_success(res):
             _current_account = idx
             return text_utils.clean_ocr_text(res)
 
         if _is_quota_exhausted(res):
-            print(f"账号 {idx} 今日额度用完，切换下一个")
+            logger.warning("账号 %s 今日额度用完，切换下一个", idx)
             continue
         else:
             # 非额度错误（如识别失败），也尝试下一个账号
-            print(f"账号 {idx} 识别失败: {res.get('error_msg', '未知错误')}，切换下一个")
+            logger.warning("账号 %s 识别失败: %s，切换下一个", idx, res.get('error_msg', '未知错误'))
             continue
 
-    print("==[error]== 所有OCR账号均不可用")
+    logger.error("所有OCR账号均不可用")
     return ""
 
 # 识别听新闻的分钟数
@@ -78,20 +80,19 @@ def ocr_minutes():
     image = adb.screencap()
     image_bytes = image_utils.encode_png(image)
     res_ocr = ocr_image(image_bytes)
-    # print("识别结果：", res_ocr)
     res = text_utils.match_listened_minutes(res_ocr)
     if res == -1:
-        print("未识别到听新闻分钟数！")
+        logger.warning("未识别到听新闻分钟数！")
         return "unknown", None
-    print("已听", res, "分钟")
+    logger.info("已听 %s 分钟", res)
     # 将res转为数字，如果res >= 60,则打印听新闻完成，否则打印任务未完成
     if res >= 60:
-        print("==[success]== ✅听新闻任务完成！")
+        logger.success("听新闻任务完成！")
         return "done", None
     else:
         # 计算剩余时间
         remain = 60 - res
-        print("==[info]==📢听新闻任务正在进行中……")
+        logger.info("听新闻任务正在进行中……")
         return "ing", remain
 
 # 裁剪右下角区域，匹配”分享”字样来判断是否在视频界面
@@ -100,7 +101,7 @@ def ocr_watching_video():
     cropped = image_utils.crop(image, 800, 1200, 900, 1550)
     image_bytes = image_utils.encode_png(cropped)
     res_ocr = ocr_image(image_bytes)
-    print("识别结果:", res_ocr)
+    logger.info("识别结果: %s", res_ocr)
     return "分享" in res_ocr
 
 # 识别弹出的未登录弹窗
@@ -108,13 +109,13 @@ def ocr_unlogin_popup():
     image = adb.screencap()
     image_bytes = image_utils.encode_png(image)
     res_ocr = ocr_image(image_bytes)
-    print("识别结果：", res_ocr)
+    logger.info("识别结果：%s", res_ocr)
     # 匹配是否有“登录后才可获得任务积分奖励”
     if "登录后才可获得积分任务奖励" in res_ocr:
         return True
     else:
         return False
-    
+
 
 if __name__ == "__main__":
     # ocr_minutes()

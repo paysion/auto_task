@@ -1,0 +1,8 @@
+2026-08-12 15:27:56 [INFO   ] smoke.test                这是一条 INFO 日志
+2026-08-12 15:27:56 [WARNING] smoke.test                这是一条 WARNING 日志
+2026-08-12 15:27:56 [ERROR  ] smoke.test                这是一条 ERROR 日志
+2026-08-12 15:27:56 [SUCCESS] smoke.test                这是一条 SUCCESS 日志
+2026-08-12 15:27:56 [DEBUG  ] smoke.test                这是一条 DEBUG 日志（文件里才有，控制台没有）
+2026-08-12 15:28:39 [INFO   ] log_test                  中文日志测试：听新闻任务进行中
+2026-08-12 15:28:39 [SUCCESS] log_test                  看新闻任务结束
+2026-08-12 15:28:39 [ERROR  ] log_test                  未找到新闻按钮

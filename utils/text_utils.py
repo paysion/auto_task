@@ -1,4 +1,7 @@
 import re
+import logging
+
+logger = logging.getLogger(__name__)
 
 # 清洗ocr识别的结果
 def clean_ocr_text(ocr_json):
@@ -18,7 +21,7 @@ def clean_ocr_text(ocr_json):
             text += line
         else:
             text += ("\n" if i > 0 else "") + line
-    print(text)
+    logger.debug("清洗后 OCR 文本: %s", text)
     return text.strip()
 
 # 匹配文中中的“已听xx分钟”，eg:火灾高市已听82分钟下跌突袭

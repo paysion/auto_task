@@ -1,6 +1,9 @@
+import logging
 from openai import OpenAI
 import random
 from config.settings import DEEPSEEK_API_KEY
+
+logger = logging.getLogger(__name__)
 
 
 styles = ["自然", "严谨", "幽默", "深刻", "生活"]
@@ -44,7 +47,7 @@ def gen_comment(text):
     )
     if response.choices[0] is None:
         return "unknown"
-    print(response.choices[0].message.content)
+    logger.info("生成评论: %s", response.choices[0].message.content)
     return response.choices[0].message.content
 
 if __name__ == "__main__":

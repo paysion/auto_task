@@ -1,30 +1,35 @@
 import cv2
 import os
+import logging
+
+logger = logging.getLogger(__name__)
+
+
 def find_template(screen, template_path, threshold=0.8):
     if not os.path.exists(template_path):
         raise FileNotFoundError(f"模板文件不存在: {template_path}")
-    
+
     tpl = cv2.imread(template_path)
     if tpl is None:
         raise ValueError(f"无法加载模板图片: {template_path}")
-    
+
     h, w = tpl.shape[:2]
     # 截图与模板都转换为灰度
     screen = cv2.cvtColor(screen, cv2.COLOR_BGR2GRAY)
     tpl = cv2.cvtColor(tpl, cv2.COLOR_BGR2GRAY)
-    
+
     # 使用TM_CCOEFF_NORMED
     result = cv2.matchTemplate(screen, tpl, cv2.TM_CCOEFF_NORMED)
     if result is None:
-        return None,None, None
-    
+        return None, None, None
+
     _, max_val, _, max_loc = cv2.minMaxLoc(result)
-    
-    print(f"匹配度: {max_val:.4f}")
-    
+
+    logger.info("匹配度: %.4f", max_val)
+
     if max_val < threshold:
         return None, None, None
-    
+
     x = max_loc[0] + w // 2
     y = max_loc[1] + h // 2
     return x, y, max_val
@@ -33,12 +38,12 @@ def find_template(screen, template_path, threshold=0.8):
 def find_template_edge(screen, template_path, threshold=0.5):
     """
     基于边缘的模板匹配（背景颜色随意变化也能匹配稳定）
-    
+
     参数:
         screen        - 截图 (BGR格式的numpy数组)
         template_path - 模板路径
         threshold     - 匹配阈值（值越大越严格，0.4~0.6常用）
-        
+
     返回:
         (x, y, score) 或 (None, None, None)
     """
@@ -66,7 +71,7 @@ def find_template_edge(screen, template_path, threshold=0.5):
 
     min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
 
-    print(f"[Edge匹配] 匹配度: {max_val:.4f}")
+    logger.info("[Edge匹配] 匹配度: %.4f", max_val)
 
     if max_val < threshold:
         return None, None, None
@@ -81,19 +86,19 @@ def find_template_hu(screen, template_path, threshold=0.3):
     """
     使用 Hu 矩（形状匹配）来定位模板位置。
     优点：不在意颜色、亮度、背景，只看轮廓形状。
-    
+
     参数：
         screen        - 截图（BGR numpy array）
         template_path - 模板路径
         threshold     - 形状匹配阈值（值越小越相似，0.1~0.5 之间常用）
-    
+
     返回：
         (x, y, score) 或 (None, None, None)
     """
-    
+
     if not os.path.exists(template_path):
         raise FileNotFoundError(f"模板文件不存在: {template_path}")
-    
+
     tpl = cv2.imread(template_path)
     if tpl is None:
         raise ValueError(f"无法加载模板图片: {template_path}")
@@ -136,7 +141,7 @@ def find_template_hu(screen, template_path, threshold=0.3):
                 best_loc = (x, y)
 
     # ---- 阈值判断 ----
-    print(f"[Hu匹配] 形状相似度: {best_score:.4f}")
+    logger.info("[Hu匹配] 形状相似度: %.4f", best_score)
 
     if best_loc is None or best_score > threshold:
         return None, None, None
@@ -146,39 +151,6 @@ def find_template_hu(screen, template_path, threshold=0.3):
     center_y = y + h // 2
 
     return center_x, center_y, best_score
-
-
-
-if __name__ == "__main__":
-    # 尝试不同的路径
-    screen = cv2.imread("../templates/screenshots/living_video.png")
-    print(f"屏幕截图尺寸: {screen.shape}")
-    
-    # 尝试不同的模板路径
-    template_path = "../templates/buttons/living_video_btn.png"
-    
-    # 添加debug=True参数
-    result = find_template(screen, template_path, threshold=0.8)
-    
-    if result is None:
-        print("模板未找到，可能原因:")
-        print("1. 图片分辨率/缩放不同")
-        print("2. 颜色/亮度不同")
-        print("3. 模板不存在于屏幕中")
-        print("4. 需要调整阈值")
-        
-        # 尝试多种匹配方法
-        methods = ['cv2.TM_CCOEFF_NORMED', 'cv2.TM_CCORR_NORMED', 'cv2.TM_SQDIFF_NORMED']
-        
-        tpl = cv2.imread(template_path)
-        print(f"\n测试不同匹配方法:")
-        for method_name in methods:
-            method = eval(method_name)
-            result = cv2.matchTemplate(screen, tpl, method)
-            _, max_val, _, max_loc = cv2.minMaxLoc(result)
-            print(f"{method_name}: {max_val:.4f}")
-    else:
-        print(f"找到模板: {result}")
 
 
 def find_template_robust(screen, template_path, gray_threshold=0.8, edge_threshold=0.5):
@@ -198,17 +170,17 @@ def find_template_robust(screen, template_path, gray_threshold=0.8, edge_thresho
     # 1️⃣ 先尝试普通灰度匹配
     x, y, score = find_template(screen, template_path, gray_threshold)
     if x is not None:
-        print(f"==[info]==📢 灰度匹配成功，score={score:.4f}")
+        logger.info("灰度匹配成功，score=%.4f", score)
         return x, y, score
 
     # 2️⃣ 降级到边缘匹配（对颜色变化不敏感）
-    print(f"==[warn]==⚠️ 灰度匹配失败，降级到边缘匹配（灰度score={score if score else 0:.2f}）")
+    logger.warning("灰度匹配失败，降级到边缘匹配（灰度score=%.2f）", score if score else 0)
     x, y, score = find_template_edge(screen, template_path, edge_threshold)
     if x is not None:
-        print(f"==[info]==📢 边缘匹配成功，score={score:.4f}")
+        logger.info("边缘匹配成功，score=%.4f", score)
         return x, y, score
 
-    print(f"==[error]==❌ 灰度+边缘匹配均失败: {template_path}")
+    logger.error("灰度+边缘匹配均失败: %s", template_path)
     return None, None, None
 
 
@@ -261,33 +233,34 @@ def find_best_template_robust(screenshot, template_paths,
     best_score = min_score
 
     # 1️⃣ 先尝试所有模板的灰度匹配
-    print("==[info]==📢 第一轮：灰度匹配...")
+    logger.info("第一轮：灰度匹配...")
     for path in template_paths:
         x, y, score = find_template(screenshot, path, gray_threshold)
         if x is not None and score is not None and score > best_score:
             best_score = score
             best_result = (x, y, score, path)
-            print(f"  ✅ {path} 灰度匹配成功，score={score:.4f}")
+            logger.info("%s 灰度匹配成功，score=%.4f", path, score)
 
     if best_result[0] is not None:
-        print(f"==[info]==📢 灰度匹配最优: {best_result[3]}, score={best_score:.4f}")
+        logger.info("灰度匹配最优: %s, score=%.4f", best_result[3], best_score)
         return best_result
 
     # 2️⃣ 灰度全部失败 → 降级到边缘匹配
-    print("==[warn]==⚠️ 灰度匹配全部失败，降级到边缘匹配...")
+    logger.warning("灰度匹配全部失败，降级到边缘匹配...")
     for path in template_paths:
         x, y, score = find_template_edge(screenshot, path, edge_threshold)
         if x is not None and score is not None and score > best_score:
             best_score = score
             best_result = (x, y, score, path)
-            print(f"  ✅ {path} 边缘匹配成功，score={score:.4f}")
+            logger.info("%s 边缘匹配成功，score=%.4f", path, score)
 
     if best_result[0] is not None:
-        print(f"==[info]==📢 边缘匹配最优: {best_result[3]}, score={best_score:.4f}")
+        logger.info("边缘匹配最优: %s, score=%.4f", best_result[3], best_score)
     else:
-        print("==[error]==❌ 灰度+边缘匹配全部失败！")
+        logger.error("灰度+边缘匹配全部失败！")
 
     return best_result
+
 
 def find_button(desc, screenshot, template_paths, min_score=0.6):
     """
@@ -300,9 +273,40 @@ def find_button(desc, screenshot, template_paths, min_score=0.6):
     )
 
     if x is None:
-        print(f"==[error]==❌ 未找到【{desc}】按钮")
+        logger.error("未找到【%s】按钮", desc)
         return None
 
-    print(f"==[info]==📢匹配度最高的【{desc}】按钮：{path}，score={score:.2f}")
+    logger.info("匹配度最高的【%s】按钮：%s，score=%.2f", desc, path, score)
     return x, y
 
+
+if __name__ == "__main__":
+    # 尝试不同的路径
+    screen = cv2.imread("../templates/screenshots/living_video.png")
+    print(f"屏幕截图尺寸: {screen.shape}")
+
+    # 尝试不同的模板路径
+    template_path = "../templates/buttons/living_video_btn.png"
+
+    # 添加debug=True参数
+    result = find_template(screen, template_path, threshold=0.8)
+
+    if result is None:
+        print("模板未找到，可能原因:")
+        print("1. 图片分辨率/缩放不同")
+        print("2. 颜色/亮度不同")
+        print("3. 模板不存在于屏幕中")
+        print("4. 需要调整阈值")
+
+        # 尝试多种匹配方法
+        methods = ['cv2.TM_CCOEFF_NORMED', 'cv2.TM_CCORR_NORMED', 'cv2.TM_SQDIFF_NORMED']
+
+        tpl = cv2.imread(template_path)
+        print(f"\n测试不同匹配方法:")
+        for method_name in methods:
+            method = eval(method_name)
+            result = cv2.matchTemplate(screen, tpl, method)
+            _, max_val, _, max_loc = cv2.minMaxLoc(result)
+            print(f"{method_name}: {max_val:.4f}")
+    else:
+        print(f"找到模板: {result}")

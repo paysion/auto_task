@@ -5,8 +5,11 @@ import random
 import time
 import pyperclip
 import urllib.parse
+import logging
 from config.settings import DEVICE
 import math
+
+logger = logging.getLogger(__name__)
 
 
 def cmd(cmd):
@@ -16,14 +19,14 @@ def cmd(cmd):
 def tap(x, y):
     cmd(f"shell input tap {x} {y}")
     # 点击后延迟1秒
-    print(f">>> [adb shell]: adb -s {DEVICE} shell input tap {x} {y}")
+    logger.info("[adb shell] tap (%s, %s)", x, y)
     time.sleep(random.uniform(3, 4))
 
 # 滑动
 def swipe(x1, y1, x2, y2, duration=300):
     cmd(f"shell input swipe {x1} {y1} {x2} {y2} {duration}")
     # 点击后延迟1秒
-    print(f">>> [adb shell]: adb -s {DEVICE} shell input swipe {x1} {y1} {x2} {y2} {duration}")
+    logger.info("[adb shell] swipe (%s, %s) -> (%s, %s)", x1, y1, x2, y2)
     time.sleep(random.uniform(1, 2))
 
 # 截图
@@ -78,7 +81,7 @@ def back():
     返回
     """
     cmd(f'shell input keyevent KEYCODE_BACK')
-    print(f">>> [adb shell]: adb -s {DEVICE} shell input keyevent KEYCODE_BACK")
+    logger.info("[adb shell] keyevent KEYCODE_BACK")
     time.sleep(random.uniform(1, 2))
 
 # 获取剪切板
@@ -89,18 +92,18 @@ def get_clipboard():
     try:
         return pyperclip.paste()
     except Exception as e:
-        print(f"[ERROR] 获取剪贴板失败: {e}")
+        logger.error("获取剪贴板失败: %s", e)
         return ""
 
-# 打开分享链接    
+# 打开分享链接
 def open_url(url):
     """使用 ADB 打开链接"""
     # 检查url是否是https://dj.jxnews.com.cn/开头的
-    
+
     encoded = urllib.parse.quote(url, safe=":/?&=")
     adb_cmd = f'shell am start -a android.intent.action.VIEW -d \\"{encoded}\\""'
     cmd(adb_cmd)
-    print(f">>> [adb shell]: adb -s {DEVICE} {adb_cmd}")
+    logger.info("[adb shell] %s", adb_cmd)
     time.sleep(5)
 
 # 等待并校验
@@ -117,24 +120,24 @@ def wait_and_tap(desc, x, y, x0, y0, threshold=30, retries=3):
     :return: 是否成功
     """
     for i in range(1, retries + 1):
-        print(f"==[info]==📢第 {i} 次尝试点击 {x} {y} {desc}, 校验 {x0} {y0}")
+        logger.info("第 %s 次尝试点击 (%s, %s) %s, 校验 (%s, %s)", i, x, y, desc, x0, y0)
 
         # 计算欧几里得距离
         distance = math.hypot(x - x0, y - y0)
-        print(f"==[info]==📢欧几里得距离: {distance}")
+        logger.info("欧几里得距离: %.2f", distance)
 
         # 距离在阈值内，认为匹配成功
         if distance <= threshold:
-            print(f"==[success]== ✅{desc} 成功")
+            logger.success("%s 成功", desc)
             tap(x, y)
             return True
         # 未成功则等待后继续下一次
         time.sleep(3)
-    
-    print(f"==[error]== ❌{desc} 失败（已尝试 {retries} 次）")
+
+    logger.error("%s 失败（已尝试 %s 次）", desc, retries)
     return False
 
-# 打开应用 adb -s 127.0.0.1:5555 shell am start -n 
+# 打开应用 adb -s 127.0.0.1:5555 shell am start -n
 # com.jxnews.jxttn/com.zjonline.xsb_main.MainAliasActivity.MainAliasActivityDefault
 def open_app(package_name):
     """
@@ -142,7 +145,7 @@ def open_app(package_name):
     :param package_name: 包名
     """
     cmd(f'shell am start -n {package_name}')
-    print(f">>> [adb shell]: adb -s {DEVICE} shell am start -n {package_name}")
+    logger.info("[adb shell] am start -n %s", package_name)
     time.sleep(15)
 
 # 关闭应用 adb -s 127.0.0.1:5555 shell am force-stop com.jxnews.jxttn
@@ -152,5 +155,5 @@ def close_app(package_name):
     :param package_name: 包名
     """
     cmd(f'shell am force-stop {package_name}')
-    print(f">>> [adb shell]: adb -s {DEVICE} shell am force-stop {package_name}")
+    logger.info("[adb shell] am force-stop %s", package_name)
     time.sleep(5)
