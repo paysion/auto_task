@@ -5,3 +5,4 @@ schedule
 pywinauto
 openai
 pyperclip
+python-dotenv

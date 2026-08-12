@@ -27,7 +27,7 @@ def task_listen_news(task_seconds=3660):
         settings.NEWS_BTN_03_PATH,
     ]
 
-    x, y, _, _ = template_match.find_best_template(adb.screencap(), news_btn_paths)
+    x, y, _, _ = template_match.find_best_template_robust(adb.screencap(), news_btn_paths)
 
     if x is None:
         print("==[error]==❌ 未找到[新闻]按钮，请检查是否在首页")
@@ -109,7 +109,7 @@ def _confirm_listen_done(retry_times=3):
 #         settings.NEWS_BTN_03_PATH,
 #     ]
 
-#     x, y, _, _ = template_match.find_best_template(adb.screencap(), news_btn_paths)
+#     x, y, _, _ = template_match.find_best_template_robust(adb.screencap(), news_btn_paths)
 
 #     if x is None:
 #         print("==[error]==❌ 未找到[新闻]按钮，请检查是否在首页")
@@ -183,7 +183,7 @@ def _confirm_listen_done(retry_times=3):
 # ------------------------------
 def task_watch_living_video():
     print(">>> 开始执行看直播任务，检查是否在视频页面 <<<")
-    x, y, _ = template_match.find_template(adb.screencap(), settings.VIDEO_BTN_PATH)
+    x, y, _ = template_match.find_template_robust(adb.screencap(), settings.VIDEO_BTN_PATH)
     if x is None or y is None:
         print("==[error]==❌ 未找到视频按钮，请检查是否在首页")
         return False
@@ -221,9 +221,9 @@ def find_and_tap_live_button(max_attempts=3):
         # 截图一次以提高效率
         screen = adb.screencap()
 
-        # 匹配两个模板
-        x1, y1, _ = template_match.find_template(screen, settings.LIVING_VIDEO_BTN_PATH)
-        x2, y2, _ = template_match.find_template(screen, settings.LIVE_VIDEO_BTN_PATH)
+        # 匹配两个模板（鲁棒策略：灰度→边缘降级）
+        x1, y1, _ = template_match.find_template_robust(screen, settings.LIVING_VIDEO_BTN_PATH)
+        x2, y2, _ = template_match.find_template_robust(screen, settings.LIVE_VIDEO_BTN_PATH)
 
         # 模板1匹配成功
         if x1 is not None and y1 is not None:
@@ -250,7 +250,7 @@ def find_and_tap_live_button(max_attempts=3):
 # ------------------------------
 def task_watch_video():
     print(">>> 开始看视频，检查是否在视频页面 <<<")
-    x, y, _ = template_match.find_template(adb.screencap(), settings.VIDEO_BTN_PATH)
+    x, y, _ = template_match.find_template_robust(adb.screencap(), settings.VIDEO_BTN_PATH)
     if x is None or y is None:
         print("==[error]==❌ 未找到视频按钮，请检查是否在首页")
         return False
@@ -304,7 +304,7 @@ def task_watch_video():
 def task_watch_news():
     print(">>> 开始看新闻，检查是否在新闻页面 <<<")
     news_btn_paths = [settings.NEWS_BTN_02_PATH, settings.NEWS_BTN_PATH]
-    x, y, score, path = template_match.find_best_template(adb.screencap(), news_btn_paths)
+    x, y, score, path = template_match.find_best_template_robust(adb.screencap(), news_btn_paths)
     if x is not None:
         print(f"==[info]==📢匹配度最高的新闻按钮：{path}，score={score:.2f}")
     else:
@@ -380,7 +380,7 @@ def run_tasks():
     
     print(">>> 开始执行每日积分任务，当前账号为 {account['username']} <<<")
 
-    # 检查是否是登陆
+    # TODO 这里需要重新考虑是否需要检查登录 检查是否是登陆 
     print("==[info]==📢正在检查是否登录")
     # 用百度ocr识别文字“登录后才可获得任务积分奖励”
     ocr_result = ocr.ocr_unlogin_popup()

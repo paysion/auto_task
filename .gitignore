@@ -3,6 +3,6 @@ __pycache__/
 .pyc
 .pyo
 
-
-# 忽略config文件夹
-config/**
+# 敏感配置（本地 .env 不入库，使用 config/.env.example 作为模板）
+.env
+config/.env

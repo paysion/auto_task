@@ -181,13 +181,43 @@ if __name__ == "__main__":
         print(f"找到模板: {result}")
 
 
+def find_template_robust(screen, template_path, gray_threshold=0.8, edge_threshold=0.5):
+    """
+    鲁棒的模板匹配：先尝试普通灰度匹配，失败后降级到边缘匹配。
+
+    策略：
+      1. 灰度匹配（TM_CCOEFF_NORMED）：精确度高，但对颜色/亮度敏感
+      2. 边缘匹配（Canny）：对颜色变化不敏感，适应不同主题/亮度
+
+    :param screen:         截图（BGR numpy array）
+    :param template_path:  模板图片路径
+    :param gray_threshold: 灰度匹配阈值，默认 0.8
+    :param edge_threshold: 边缘匹配阈值，默认 0.5
+    :return: (x, y, score) 或 (None, None, None)
+    """
+    # 1️⃣ 先尝试普通灰度匹配
+    x, y, score = find_template(screen, template_path, gray_threshold)
+    if x is not None:
+        print(f"==[info]==📢 灰度匹配成功，score={score:.4f}")
+        return x, y, score
+
+    # 2️⃣ 降级到边缘匹配（对颜色变化不敏感）
+    print(f"==[warn]==⚠️ 灰度匹配失败，降级到边缘匹配（灰度score={score if score else 0:.2f}）")
+    x, y, score = find_template_edge(screen, template_path, edge_threshold)
+    if x is not None:
+        print(f"==[info]==📢 边缘匹配成功，score={score:.4f}")
+        return x, y, score
+
+    print(f"==[error]==❌ 灰度+边缘匹配均失败: {template_path}")
+    return None, None, None
+
+
 def find_best_template(screenshot, template_paths, min_score=0.0):
     """
-    在多个模板中选择匹配度最高的一个
+    在多个模板中选择匹配度最高的一个（灰度匹配）
 
     :param screenshot: 当前截图（adb.screencap() 的返回值）
     :param template_paths: 模板图片路径列表
-    :param matcher: 模板匹配函数（如 template_match.find_template）
     :param min_score: 最低可接受匹配度
     :return: (best_x, best_y, best_score, best_template_path) 或 (None, None, None, None)
     """
@@ -205,6 +235,57 @@ def find_best_template(screenshot, template_paths, min_score=0.0):
         if score > best_score:
             best_score = score
             best_result = (x, y, score, path)
+
+    return best_result
+
+
+def find_best_template_robust(screenshot, template_paths,
+                               gray_threshold=0.8, edge_threshold=0.5,
+                               min_score=0.0):
+    """
+    在多个模板中选择匹配度最高的一个（鲁棒策略：灰度 → 边缘降级）
+
+    策略：
+      1. 先用灰度匹配遍历所有模板，取最高分
+      2. 如果灰度全部失败，换边缘匹配遍历所有模板
+      3. 返回全局最优结果
+
+    :param screenshot:      当前截图
+    :param template_paths:  模板路径列表
+    :param gray_threshold:  灰度匹配阈值
+    :param edge_threshold:  边缘匹配阈值
+    :param min_score:       最低可接受匹配度
+    :return: (best_x, best_y, best_score, best_template_path)
+    """
+    best_result = (None, None, None, None)
+    best_score = min_score
+
+    # 1️⃣ 先尝试所有模板的灰度匹配
+    print("==[info]==📢 第一轮：灰度匹配...")
+    for path in template_paths:
+        x, y, score = find_template(screenshot, path, gray_threshold)
+        if x is not None and score is not None and score > best_score:
+            best_score = score
+            best_result = (x, y, score, path)
+            print(f"  ✅ {path} 灰度匹配成功，score={score:.4f}")
+
+    if best_result[0] is not None:
+        print(f"==[info]==📢 灰度匹配最优: {best_result[3]}, score={best_score:.4f}")
+        return best_result
+
+    # 2️⃣ 灰度全部失败 → 降级到边缘匹配
+    print("==[warn]==⚠️ 灰度匹配全部失败，降级到边缘匹配...")
+    for path in template_paths:
+        x, y, score = find_template_edge(screenshot, path, edge_threshold)
+        if x is not None and score is not None and score > best_score:
+            best_score = score
+            best_result = (x, y, score, path)
+            print(f"  ✅ {path} 边缘匹配成功，score={score:.4f}")
+
+    if best_result[0] is not None:
+        print(f"==[info]==📢 边缘匹配最优: {best_result[3]}, score={best_score:.4f}")
+    else:
+        print("==[error]==❌ 灰度+边缘匹配全部失败！")
 
     return best_result
 
