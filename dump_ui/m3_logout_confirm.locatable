@@ -1,0 +1,27 @@
+# m3_logout_confirm total=35 locatable=26
+android.widget.LinearLayout              [130,698][770,949]       clickable=false id=com.jxnews.jxttn:id/action_bar_root
+android.widget.FrameLayout               [130,698][770,949]       clickable=false id=android:id/content
+android.widget.TextView                  [170,762][730,803]       clickable=false id=com.jxnews.jxttn:id/tv_title  text='确定要退出登录吗？'
+android.widget.TextView                  [130,856][449,949]       clickable=true  id=com.jxnews.jxttn:id/tv_left  text='取消'
+android.view.View                        [449,876][450,929]       clickable=false id=com.jxnews.jxttn:id/v_middleLine
+android.widget.TextView                  [450,856][770,949]       clickable=true  id=com.jxnews.jxttn:id/tv_right  text='确定'
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='10:26'  desc='10:26'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 94。'

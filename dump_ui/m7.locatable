@@ -1,0 +1,33 @@
+# m7 total=44 locatable=32
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='10:33'  desc='10:33'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 91。'
+android.widget.LinearLayout              [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/action_bar_root
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=android:id/content
+android.widget.ImageView                 [0,48][136,144]          clickable=true  id=com.jxnews.jxttn:id/imgClose
+android.widget.TextView                  [48,192][288,251]        clickable=false id=com.jxnews.jxttn:id/tv_title  text='验证码登录'
+android.widget.EditText                  [48,357][663,429]        clickable=true  id=com.jxnews.jxttn:id/et_phonenum  text='请输入手机号'
+android.view.View                        [677,372][678,414]       clickable=false id=com.jxnews.jxttn:id/divider
+android.widget.TextView                  [702,378][852,414]       clickable=false id=com.jxnews.jxttn:id/tv_send_sms  text='获取验证码'
+android.widget.TextView                  [48,472][152,509]        clickable=true  id=com.jxnews.jxttn:id/tv_password_login  text='密码登录'
+android.widget.LinearLayout              [48,563][852,629]        clickable=false id=com.jxnews.jxttn:id/ll_agree
+android.widget.CheckBox                  [48,572][100,624]        clickable=true  id=com.jxnews.jxttn:id/cb_agree
+android.widget.TextView                  [100,580][672,612]       clickable=false id=com.jxnews.jxttn:id/tv_user_protocol_1  text='我已阅读并确认同意《用户协议》和《隐私政策》'
+android.view.ViewGroup                   [0,1323][900,1600]       clickable=false id=com.jxnews.jxttn:id/thirdLoginView

@@ -1,0 +1,151 @@
+# n3_24h total=180 locatable=150
+android.widget.LinearLayout              [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/action_bar_root
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=android:id/content
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/news_main_fl_main
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/fl_content
+android.view.ViewGroup                   [0,0][900,1502]          clickable=false id=com.jxnews.jxttn:id/smartRefreshLayout
+android.widget.LinearLayout              [0,0][900,210]           clickable=false id=com.jxnews.jxttn:id/newHeaderAppBar
+android.view.ViewGroup                   [0,0][900,210]           clickable=false id=com.jxnews.jxttn:id/newsTitleView_parent
+android.widget.FrameLayout               [0,0][900,136]           clickable=false id=com.jxnews.jxttn:id/newsTitleView
+android.view.ViewGroup                   [0,0][900,136]           clickable=false id=com.jxnews.jxttn:id/fl_parent
+android.widget.ImageView                 [0,0][900,136]           clickable=false id=com.jxnews.jxttn:id/civ_titleBg
+android.view.ViewGroup                   [0,48][900,136]          clickable=false id=com.jxnews.jxttn:id/llTitleLayout
+android.widget.LinearLayout              [26,48][126,136]         clickable=false id=com.jxnews.jxttn:id/ll_left
+android.widget.FrameLayout               [26,48][126,136]         clickable=true  id=com.jxnews.jxttn:id/ll_custom
+android.widget.ImageView                 [26,48][126,136]         clickable=false id=com.jxnews.jxttn:id/imgSrc
+android.widget.LinearLayout              [146,48][588,136]        clickable=false id=com.jxnews.jxttn:id/ll_middle
+android.widget.LinearLayout              [154,63][580,121]        clickable=false id=com.jxnews.jxttn:id/ll_search
+android.widget.ImageView                 [174,77][204,107]        clickable=true  id=com.jxnews.jxttn:id/imgSearchBar
+android.widget.TextSwitcher              [214,65][516,119]        clickable=true  id=com.jxnews.jxttn:id/textSearchSwitcher
+android.widget.TextView                  [214,65][516,119]        clickable=false id=com.jxnews.jxttn:id/rtv_search_circle  text='搜索'
+android.view.View                        [516,85][518,99]         clickable=false id=com.jxnews.jxttn:id/view_searchLine
+android.widget.ImageView                 [530,65][560,119]        clickable=true  id=com.jxnews.jxttn:id/tv_Qr
+android.widget.LinearLayout              [608,48][874,136]        clickable=false id=com.jxnews.jxttn:id/ll_rightParent
+android.widget.LinearLayout              [608,48][698,136]        clickable=true  id=com.jxnews.jxttn:id/djwweather
+android.widget.ImageView                 [608,76][640,108]        clickable=false id=com.jxnews.jxttn:id/weatherLogo
+android.widget.TextView                  [644,77][698,106]        clickable=false id=com.jxnews.jxttn:id/weathertxt  text='28℃'
+android.widget.LinearLayout              [718,48][874,136]        clickable=false id=com.jxnews.jxttn:id/ll_right
+android.widget.FrameLayout               [718,48][786,136]        clickable=true  id=com.jxnews.jxttn:id/ll_custom
+android.widget.ImageView                 [718,58][786,126]        clickable=false id=com.jxnews.jxttn:id/imgSrc
+android.widget.FrameLayout               [806,48][874,136]        clickable=true  id=com.jxnews.jxttn:id/ll_custom
+android.widget.ImageView                 [806,58][874,126]        clickable=false id=com.jxnews.jxttn:id/imgSrc
+android.view.ViewGroup                   [0,136][900,210]         clickable=false id=com.jxnews.jxttn:id/ll_tabs
+android.widget.HorizontalScrollView      [0,136][830,210]         clickable=false id=com.jxnews.jxttn:id/vtl_vTab
+android.widget.TextView                  [30,153][94,192]         clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='推荐'
+android.widget.TextView                  [124,153][228,192]       clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='24小时'
+android.widget.TextView                  [258,153][322,192]       clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='时政'
+android.widget.TextView                  [352,153][416,192]       clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='赣超'
+android.widget.TextView                  [446,153][510,192]       clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='江西'
+android.widget.TextView                  [540,153][604,192]       clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='问政'
+android.widget.TextView                  [634,153][698,192]       clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='党建'
+android.widget.TextView                  [728,153][792,192]       clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='时评'
+android.widget.ImageView                 [822,155][830,191]       clickable=true  id=com.jxnews.jxttn:id/tv_tab
+android.view.View                        [0,209][900,210]         clickable=false id=com.jxnews.jxttn:id/tab_bottom_line
+android.widget.ImageView                 [842,136][870,210]       clickable=true  id=com.jxnews.jxttn:id/imb_editTab
+android.widget.FrameLayout               [0,210][900,1502]        clickable=false id=com.jxnews.jxttn:id/flNewsVp
+androidx.viewpager.widget.ViewPager      [0,210][900,1502]        clickable=false id=com.jxnews.jxttn:id/mvp_news
+android.widget.TextView                  [22,233][178,277]        clickable=false id=com.jxnews.jxttn:id/year_month  text='2026-09'
+androidx.recyclerview.widget.RecyclerView [192,210][708,299]       clickable=false id=com.jxnews.jxttn:id/time_recycler
+android.widget.TextView                  [192,210][210,299]       clickable=true  id=com.jxnews.jxttn:id/title  text='18日'
+android.widget.TextView                  [210,210][306,299]       clickable=true  id=com.jxnews.jxttn:id/title  text='19日'
+android.widget.TextView                  [306,210][402,299]       clickable=true  id=com.jxnews.jxttn:id/title  text='20日'
+android.widget.TextView                  [402,210][498,299]       clickable=true  id=com.jxnews.jxttn:id/title  text='21日'
+android.widget.TextView                  [498,210][594,299]       clickable=true  id=com.jxnews.jxttn:id/title  text='22日'
+android.widget.TextView                  [594,210][690,299]       clickable=true  id=com.jxnews.jxttn:id/title  text='23日'
+android.widget.TextView                  [690,210][708,299]       clickable=true  id=com.jxnews.jxttn:id/title  text='24日'
+android.widget.ImageView                 [828,225][888,285]       clickable=true  id=com.jxnews.jxttn:id/date
+android.widget.ImageView                 [439,289][461,318]       clickable=false id=com.jxnews.jxttn:id/selected_tag
+android.view.ViewGroup                   [0,323][900,1295]        clickable=false id=com.jxnews.jxttn:id/refresh_layout
+androidx.recyclerview.widget.RecyclerView [0,323][900,1295]        clickable=false id=com.jxnews.jxttn:id/content_recycler
+android.widget.FrameLayout               [0,323][462,684]         clickable=true  id=com.jxnews.jxttn:id/content
+android.view.ViewGroup                   [0,323][462,684]         clickable=true  id=com.jxnews.jxttn:id/content
+android.view.ViewGroup                   [96,323][428,420]        clickable=false id=com.jxnews.jxttn:id/layout_thumb
+android.widget.ImageView                 [96,323][416,406]        clickable=false id=com.jxnews.jxttn:id/thumb
+android.widget.TextView                  [34,444][416,684]        clickable=false id=com.jxnews.jxttn:id/title  text='胡塞武装称沙特空袭也门北部通信塔致4人死亡'
+android.widget.FrameLayout               [438,323][900,399]       clickable=true  id=com.jxnews.jxttn:id/content
+android.view.ViewGroup                   [438,323][900,399]       clickable=true  id=com.jxnews.jxttn:id/content
+android.widget.TextView                  [484,323][866,399]       clickable=false id=com.jxnews.jxttn:id/title  text='今天，亚运赛场将决出18金！冲金点一览'
+android.widget.FrameLayout               [0,684][462,1213]        clickable=true  id=com.jxnews.jxttn:id/content
+android.view.ViewGroup                   [0,684][462,1213]        clickable=true  id=com.jxnews.jxttn:id/content
+android.widget.TextView                  [334,684][414,719]       clickable=false id=com.jxnews.jxttn:id/time  text='06:33'
+android.view.View                        [438,690][462,714]       clickable=false id=com.jxnews.jxttn:id/time_tag
+android.view.ViewGroup                   [96,755][428,949]        clickable=false id=com.jxnews.jxttn:id/layout_thumb
+android.widget.ImageView                 [96,755][416,935]        clickable=false id=com.jxnews.jxttn:id/thumb
+android.widget.TextView                  [34,973][416,1213]       clickable=false id=com.jxnews.jxttn:id/title  text='泽连斯基称与特朗普通话 双方商定在纽约会晤'
+android.widget.FrameLayout               [438,399][900,928]       clickable=true  id=com.jxnews.jxttn:id/content
+android.view.ViewGroup                   [438,399][900,928]       clickable=true  id=com.jxnews.jxttn:id/content
+android.view.View                        [438,405][462,429]       clickable=false id=com.jxnews.jxttn:id/time_tag
+android.widget.TextView                  [486,399][566,434]       clickable=false id=com.jxnews.jxttn:id/time  text='06:35'
+android.view.ViewGroup                   [484,470][816,664]       clickable=false id=com.jxnews.jxttn:id/layout_thumb
+android.widget.ImageView                 [484,470][804,650]       clickable=false id=com.jxnews.jxttn:id/thumb
+android.widget.TextView                  [484,688][866,928]       clickable=false id=com.jxnews.jxttn:id/title  text='出口民调：极右翼德国选择党赢得东部梅前州选举'
+android.widget.FrameLayout               [0,1213][462,1295]       clickable=true  id=com.jxnews.jxttn:id/content
+android.view.ViewGroup                   [0,1213][462,1295]       clickable=true  id=com.jxnews.jxttn:id/content
+android.widget.TextView                  [334,1213][414,1248]     clickable=false id=com.jxnews.jxttn:id/time  text='06:26'
+android.view.View                        [438,1219][462,1243]     clickable=false id=com.jxnews.jxttn:id/time_tag
+android.view.ViewGroup                   [96,1284][428,1295]      clickable=false id=com.jxnews.jxttn:id/layout_thumb
+android.widget.ImageView                 [96,1284][416,1295]      clickable=false id=com.jxnews.jxttn:id/thumb
+android.widget.FrameLayout               [438,928][900,1295]      clickable=true  id=com.jxnews.jxttn:id/content
+android.view.ViewGroup                   [438,928][900,1295]      clickable=true  id=com.jxnews.jxttn:id/content
+android.view.View                        [438,934][462,958]       clickable=false id=com.jxnews.jxttn:id/time_tag
+android.widget.TextView                  [486,928][566,963]       clickable=false id=com.jxnews.jxttn:id/time  text='06:32'
+android.view.ViewGroup                   [484,999][816,1193]      clickable=false id=com.jxnews.jxttn:id/layout_thumb
+android.widget.ImageView                 [484,999][804,1179]      clickable=false id=com.jxnews.jxttn:id/thumb
+android.widget.TextView                  [484,1217][866,1295]     clickable=false id=com.jxnews.jxttn:id/title  text='利比里亚一监狱发生越狱事件 数名囚犯逃脱'
+android.view.View                        [0,1295][900,1296]       clickable=false id=com.jxnews.jxttn:id/line
+android.widget.TextView                  [0,1296][450,1430]       clickable=true  id=com.jxnews.jxttn:id/last_page  text='前一天\n<<'
+android.view.View                        [449,318][450,1502]      clickable=false id=com.jxnews.jxttn:id/line_top
+android.widget.TextView                  [450,1296][900,1430]     clickable=true  id=com.jxnews.jxttn:id/next_page  text='后一天\n>>'
+android.widget.FrameLayout               [722,1068][870,1468]     clickable=false id=com.jxnews.jxttn:id/hfl_floatView
+android.widget.RelativeLayout            [722,1068][868,1260]     clickable=false id=com.jxnews.jxttn:id/lhf_module_2_rl
+android.widget.FrameLayout               [722,1068][838,1260]     clickable=false id=com.jxnews.jxttn:id/home_FloatBottom
+androidx.viewpager.widget.ViewPager      [722,1068][838,1260]     clickable=false id=com.jxnews.jxttn:id/vp_bottom
+android.widget.ImageView                 [722,1068][838,1260]     clickable=true  id=com.jxnews.jxttn:id/img_item
+android.widget.ImageView                 [840,1092][868,1120]     clickable=true  id=com.jxnews.jxttn:id/img_bottomDel
+android.widget.LinearLayout              [0,1500][900,1600]       clickable=false id=com.jxnews.jxttn:id/news_main_bottom_tab_id
+android.view.ViewGroup                   [0,1502][180,1588]       clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [62,1508][118,1564]      clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [70,1564][110,1588]      clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='新闻'
+android.view.ViewGroup                   [180,1502][360,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [242,1508][298,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [240,1564][300,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='大江号'
+android.view.ViewGroup                   [360,1502][540,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [422,1508][478,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [430,1564][470,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='视频'
+android.view.ViewGroup                   [540,1502][720,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [602,1508][658,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [610,1564][650,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='活动'
+android.widget.FrameLayout               [720,1502][900,1600]     clickable=true  id=com.jxnews.jxttn:id/main_tab_mine
+android.view.ViewGroup                   [720,1502][900,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [782,1508][838,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.FrameLayout               [818,1507][834,1533]     clickable=false id=com.jxnews.jxttn:id/main_tab_point
+android.widget.TextView                  [818,1517][834,1533]     clickable=false id=com.jxnews.jxttn:id/tv_point
+android.widget.TextView                  [790,1564][830,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='我的'
+android.view.ViewGroup                   [29,1344][872,1483]      clickable=false id=com.jxnews.jxttn:id/content
+android.widget.ImageView                 [824,1344][872,1392]     clickable=true  id=com.jxnews.jxttn:id/listener_close
+android.widget.ImageView                 [29,1392][872,1483]      clickable=true  id=com.jxnews.jxttn:id/bg
+android.widget.ImageView                 [29,1407][144,1469]      clickable=false id=com.jxnews.jxttn:id/hour
+android.widget.TextView                  [150,1413][792,1463]     clickable=false id=com.jxnews.jxttn:id/listen_title  text='今日启动！首个民族团结进步宣传周来了'
+android.widget.ImageView                 [798,1413][872,1463]     clickable=false id=com.jxnews.jxttn:id/listener
+android.widget.LinearLayout              [0,989][72,1107]         clickable=true  id=com.jxnews.jxttn:id/open_click_id
+android.widget.ImageView                 [0,1012][65,1084]        clickable=false id=com.jxnews.jxttn:id/open_click_img_id
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='09:47'  desc='09:47'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 84。'

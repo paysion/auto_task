@@ -1,0 +1,87 @@
+# v5_after_back total=98 locatable=86
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='17:40'  desc='17:40'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 72。'
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=android:id/content
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=app.lawnchair:id/launcher
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=app.lawnchair:id/drag_layer
+android.view.View                        [0,0][900,1600]          clickable=false id=app.lawnchair:id/scrim_view
+android.widget.ScrollView                [0,0][900,1600]          clickable=false id=app.lawnchair:id/workspace
+com.android.launcher3.widget.LauncherAppWidgetHostView [32,165][438,487]        clickable=false desc='广告轮播'
+android.widget.FrameLayout               [48,199][422,452]        clickable=false id=com.mumu.store:id/widgetAdvertiseBannerLayout
+android.widget.ViewFlipper               [49,200][421,451]        clickable=true  id=com.mumu.store:id/widgetAdBannerFlipper
+android.widget.RelativeLayout            [49,200][421,451]        clickable=false id=com.mumu.store:id/widgetAdBannerFlipperLayout1
+android.widget.ImageView                 [49,200][421,451]        clickable=false id=com.mumu.store:id/widgetAdBannerFlipperBg1
+android.widget.TextView                  [49,371][421,451]        clickable=false id=com.mumu.store:id/widgetAdBannerFlipperShadow1
+android.widget.ImageView                 [62,368][132,438]        clickable=false id=com.mumu.store:id/widgetAdBannerFlipperIcon1
+android.widget.TextView                  [145,394][193,418]       clickable=false id=com.mumu.store:id/widgetAdBannerFlipperName1  text='灵妖劫'
+android.widget.TextView                  [145,421][277,438]       clickable=false id=com.mumu.store:id/widgetAdBannerFlipperDesc1  text='邀你战三界，共渡灵妖劫！'
+com.android.launcher3.widget.LauncherAppWidgetHostView [462,165][868,487]       clickable=false desc='游戏中心'
+android.widget.RelativeLayout            [478,199][852,452]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryLayout
+android.widget.ImageView                 [478,199][852,452]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryBg
+android.widget.ImageView                 [497,217][833,247]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryTitleIv  desc='每日新发现'
+android.widget.GridLayout                [485,263][845,438]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridLayout
+android.widget.RelativeLayout            [491,263][567,337]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid1
+android.widget.ImageView                 [502,263][555,316]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon1
+android.widget.TextView                  [491,318][567,337]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName1  text='热血江湖：觉醒'
+android.widget.RelativeLayout            [579,263][655,337]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid2
+android.widget.ImageView                 [590,263][643,316]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon2
+android.widget.TextView                  [579,318][655,337]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName2  text='梦幻新诛仙：轻享'
+android.widget.RelativeLayout            [667,263][743,337]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid3
+android.widget.ImageView                 [678,263][731,316]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon3
+android.widget.TextView                  [667,317][743,337]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName3  text='仙逆：本尊'
+android.widget.RelativeLayout            [755,263][831,337]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid4
+android.widget.ImageView                 [766,263][819,316]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon4
+android.widget.TextView                  [755,318][831,337]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName4  text='梦幻西游（PC版）'
+android.widget.RelativeLayout            [491,350][567,424]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid5
+android.widget.ImageView                 [502,350][555,403]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon5
+android.widget.TextView                  [491,404][567,424]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName5  text='潮汐守望者'
+android.widget.RelativeLayout            [579,350][655,424]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid6
+android.widget.ImageView                 [590,350][643,403]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon6
+android.widget.TextView                  [579,405][655,424]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName6  text='遗忘之海（PC）'
+android.widget.RelativeLayout            [667,350][743,424]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid7
+android.widget.ImageView                 [678,350][731,403]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon7
+android.widget.TextView                  [667,404][743,424]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName7  text='宗师之上'
+android.widget.RelativeLayout            [755,350][831,424]       clickable=true  id=com.mumu.store:id/widgetDailyDiscoveryGrid8
+android.widget.ImageView                 [766,350][819,403]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridIcon8
+android.widget.TextView                  [755,405][831,424]       clickable=false id=com.mumu.store:id/widgetDailyDiscoveryGridName8  text='斗破苍穹：斗帝之路'
+android.widget.TextView                  [20,499][235,672]        clickable=true  text='游戏中心'  desc='游戏中心'
+android.widget.TextView                  [235,499][450,672]       clickable=true  text='Lemuroid'  desc='Lemuroid'
+android.widget.TextView                  [450,499][665,672]       clickable=true  text='大江新闻'  desc='大江新闻'
+android.widget.TextView                  [665,499][880,672]       clickable=true  text='KernelSU'  desc='KernelSU'
+android.widget.TextView                  [20,672][235,845]        clickable=true  text='  ATX'  desc='ATX'
+android.view.View                        [0,48][900,1526]         clickable=false desc='主屏幕'
+android.view.ViewGroup                   [0,48][900,118]          clickable=false id=app.lawnchair:id/mumu_search_bar
+android.view.ViewGroup                   [0,48][900,118]          clickable=false id=app.lawnchair:id/searchRoot
+android.view.ViewGroup                   [81,48][819,118]         clickable=false id=app.lawnchair:id/searchBar
+androidx.recyclerview.widget.RecyclerView [81,48][772,118]         clickable=false id=app.lawnchair:id/searchAdListView
+android.widget.TextView                  [140,57][264,109]        clickable=true  text='大话西游'
+android.widget.TextView                  [265,57][492,109]        clickable=false text='11周年庆典开启！'
+android.widget.ImageView                 [772,64][810,102]        clickable=true  id=app.lawnchair:id/searchIcon
+android.widget.FrameLayout               [0,1304][900,1600]       clickable=false id=app.lawnchair:id/overview_actions_view
+android.view.View                        [0,1366][900,1403]       clickable=false id=app.lawnchair:id/page_indicator
+android.view.ViewGroup                   [0,1403][900,1600]       clickable=false id=app.lawnchair:id/hotseat
+android.widget.TextView                  [51,1449][184,1574]      clickable=true  text='设置'  desc='设置'
+android.widget.TextView                  [184,1449][317,1574]     clickable=true  text='图库'  desc='图库'
+android.widget.TextView                  [317,1449][450,1574]     clickable=true  text='文件'  desc='文件'
+android.widget.TextView                  [450,1449][583,1574]     clickable=true  text='浏览器'  desc='浏览器'
+android.widget.TextView                  [583,1449][716,1574]     clickable=true  text='应用分身'  desc='应用分身'
+android.widget.FrameLayout               [716,1449][849,1574]     clickable=true  desc='文件夹：小工具，2 个项目'
+android.view.ViewGroup                   [0,48][900,1526]         clickable=false id=app.lawnchair:id/mumu_root_view

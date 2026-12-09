@@ -1,0 +1,62 @@
+# lv1 total=80 locatable=61
+android.widget.FrameLayout               [0,320][900,1600]        clickable=false id=android:id/content
+android.view.ViewGroup                   [0,320][900,1600]        clickable=false id=com.jxnews.jxttn:id/dialog_root
+android.widget.ImageView                 [0,320][900,390]         clickable=false id=com.jxnews.jxttn:id/top_bg
+android.widget.ImageView                 [29,329][82,382]         clickable=true  id=com.jxnews.jxttn:id/close
+android.widget.TextView                  [350,338][550,374]       clickable=true  id=com.jxnews.jxttn:id/playtime  text='已听 407 分钟'
+android.widget.ImageView                 [818,329][871,382]       clickable=true  id=com.jxnews.jxttn:id/share
+android.widget.TextView                  [55,433][845,483]        clickable=false id=com.jxnews.jxttn:id/title  text='今日启动！首个民族团结进步宣传周来了'
+android.view.View                        [55,573][185,743]        clickable=true  id=com.jxnews.jxttn:id/ds
+android.widget.ImageView                 [715,573][845,703]       clickable=true  id=com.jxnews.jxttn:id/speed
+android.widget.TextView                  [231,711][303,740]       clickable=false text='上一条'
+android.widget.ImageView                 [348,536][552,740]       clickable=true  id=com.jxnews.jxttn:id/stop
+android.widget.TextView                  [715,509][845,557]       clickable=true  id=com.jxnews.jxttn:id/detail  text='查看原文'
+android.widget.ImageView                 [55,573][185,703]        clickable=false id=com.jxnews.jxttn:id/timing
+android.widget.TextView                  [96,708][144,743]        clickable=false id=com.jxnews.jxttn:id/countdown  text='定时'
+android.widget.ImageView                 [185,557][348,720]       clickable=true  id=com.jxnews.jxttn:id/left
+android.widget.TextView                  [426,711][474,740]       clickable=false id=com.jxnews.jxttn:id/stop_txt  text='播放'
+android.widget.ImageView                 [552,557][715,720]       clickable=true  id=com.jxnews.jxttn:id/right
+android.widget.TextView                  [598,711][670,740]       clickable=false text='下一条'
+android.widget.TextView                  [756,708][804,743]       clickable=false id=com.jxnews.jxttn:id/speed_txt  text='倍速'
+android.view.ViewGroup                   [0,769][900,865]         clickable=false id=com.jxnews.jxttn:id/layout_tab
+android.widget.GridView                  [0,769][900,865]         clickable=false id=com.jxnews.jxttn:id/tab_recycler
+android.widget.TextView                  [0,769][450,865]         clickable=false id=com.jxnews.jxttn:id/tab_name  text='大江-要闻(专题)'
+android.widget.TextView                  [450,769][900,865]       clickable=false id=com.jxnews.jxttn:id/tab_name  text='听新闻快讯'
+android.view.View                        [657,856][693,863]       clickable=false id=com.jxnews.jxttn:id/tab_sticker
+androidx.viewpager.widget.ViewPager      [0,865][900,1571]        clickable=false id=com.jxnews.jxttn:id/view_pager
+androidx.recyclerview.widget.RecyclerView [0,865][900,1571]        clickable=false id=com.jxnews.jxttn:id/recycler
+android.view.View                        [36,902][72,933]         clickable=false id=com.jxnews.jxttn:id/wave
+android.widget.TextView                  [106,899][854,935]       clickable=false id=com.jxnews.jxttn:id/title  text='今日启动！首个民族团结进步宣传周来了'
+android.widget.TextView                  [106,947][854,983]       clickable=false id=com.jxnews.jxttn:id/source_txt  text='新华社'
+android.view.View                        [43,1058][57,1072]       clickable=false id=com.jxnews.jxttn:id/icon
+android.widget.TextView                  [106,1047][854,1083]     clickable=false id=com.jxnews.jxttn:id/title  text='新能源加速发展，油气还重要吗？'
+android.widget.TextView                  [106,1095][854,1131]     clickable=false id=com.jxnews.jxttn:id/source_txt  text='半月谈'
+android.view.View                        [43,1206][57,1220]       clickable=false id=com.jxnews.jxttn:id/icon
+android.widget.TextView                  [106,1195][854,1231]     clickable=false id=com.jxnews.jxttn:id/title  text='亚运会官网颠倒比分，王楚钦回应'
+android.widget.TextView                  [106,1243][854,1279]     clickable=false id=com.jxnews.jxttn:id/source_txt  text='中国青年报综合'
+android.view.View                        [43,1354][57,1368]       clickable=false id=com.jxnews.jxttn:id/icon
+android.widget.TextView                  [106,1343][854,1379]     clickable=false id=com.jxnews.jxttn:id/title  text='花58888元买“算命”“开智慧”服务？法院判决'
+android.widget.TextView                  [106,1391][854,1427]     clickable=false id=com.jxnews.jxttn:id/source_txt  text='北京日报'
+android.view.View                        [43,1502][57,1516]       clickable=false id=com.jxnews.jxttn:id/icon
+android.widget.TextView                  [106,1491][854,1527]     clickable=false id=com.jxnews.jxttn:id/title  text='“高仿”版证券交易App以假乱真 股民被骗200万元'
+android.widget.TextView                  [106,1539][854,1571]     clickable=false id=com.jxnews.jxttn:id/source_txt  text='央视新闻'
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='09:32'  desc='09:32'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 77。'

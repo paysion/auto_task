@@ -1,0 +1,33 @@
+# v9_share_sheet total=42 locatable=32
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='17:52'  desc='17:52'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 74。'
+android.widget.LinearLayout              [0,1244][900,1600]       clickable=false id=com.jxnews.jxttn:id/action_bar_root
+android.widget.FrameLayout               [0,1244][900,1600]       clickable=false id=android:id/content
+android.widget.FrameLayout               [0,1244][900,1600]       clickable=false id=com.jxnews.jxttn:id/fl_content
+androidx.recyclerview.widget.RecyclerView [0,1244][900,1284]       clickable=false id=com.jxnews.jxttn:id/topRecyclerView
+androidx.recyclerview.widget.RecyclerView [0,1284][900,1503]       clickable=false id=com.jxnews.jxttn:id/bottomRecyclerView
+android.widget.LinearLayout              [20,1344][190,1463]      clickable=false id=com.jxnews.jxttn:id/ll_parent
+android.widget.ImageView                 [65,1344][145,1424]      clickable=false id=com.jxnews.jxttn:id/civ_itemLayout_left
+android.widget.TextView                  [57,1434][153,1463]      clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_title  text='复制链接'
+android.widget.LinearLayout              [190,1344][360,1463]     clickable=false id=com.jxnews.jxttn:id/ll_parent
+android.widget.ImageView                 [235,1344][315,1424]     clickable=false id=com.jxnews.jxttn:id/civ_itemLayout_left
+android.widget.TextView                  [251,1434][299,1463]     clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_title  text='举报'
+android.widget.TextView                  [0,1504][900,1600]       clickable=true  id=com.jxnews.jxttn:id/tv_cancel  text='取消'

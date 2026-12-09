@@ -1,0 +1,53 @@
+# m2_person total=74 locatable=52
+android.widget.LinearLayout              [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/action_bar_root
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=android:id/content
+android.widget.FrameLayout               [0,0][900,136]           clickable=false id=com.jxnews.jxttn:id/xsb_view_title
+android.widget.RelativeLayout            [0,0][900,136]           clickable=false id=com.jxnews.jxttn:id/fl_view_title
+android.widget.RelativeLayout            [0,48][900,136]          clickable=false id=com.jxnews.jxttn:id/rl_content
+android.widget.LinearLayout              [0,48][74,136]           clickable=false id=com.jxnews.jxttn:id/ll_left
+android.widget.ImageView                 [0,48][74,136]           clickable=true  id=com.jxnews.jxttn:id/imb_left_one
+android.widget.TextView                  [386,48][514,136]        clickable=false id=com.jxnews.jxttn:id/xsb_title_text  text='个人信息'
+android.widget.LinearLayout              [886,48][900,136]        clickable=false id=com.jxnews.jxttn:id/ll_right
+android.widget.RelativeLayout            [0,136][900,266]         clickable=true  id=com.jxnews.jxttn:id/rl_avatar
+android.widget.TextView                  [30,183][90,219]         clickable=false text='头像'
+android.widget.ImageView                 [804,168][870,234]       clickable=false id=com.jxnews.jxttn:id/iv_avatar
+android.widget.FrameLayout               [0,268][900,398]         clickable=true  id=com.jxnews.jxttn:id/item_nickname
+android.widget.TextView                  [30,315][724,351]        clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_title  text='昵称'
+android.widget.TextView                  [724,315][814,351]       clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_subTitle  text='卢瑛琦'
+android.widget.ImageView                 [834,315][870,351]       clickable=false id=com.jxnews.jxttn:id/civ_itemLayout_right
+android.view.ViewGroup                   [0,400][900,530]         clickable=true  id=com.jxnews.jxttn:id/llIntroduction
+android.widget.TextView                  [30,447][170,483]        clickable=false id=com.jxnews.jxttn:id/tvIntroduction  text='个性简介'
+android.widget.TextView                  [470,447][834,482]       clickable=false id=com.jxnews.jxttn:id/rtvMineIntroduction  text='可填写兴趣爱好、生活方式等'
+android.widget.ImageView                 [834,447][870,483]       clickable=false id=com.jxnews.jxttn:id/imgRight
+android.widget.FrameLayout               [0,532][900,662]         clickable=true  id=com.jxnews.jxttn:id/item_invitation
+android.widget.TextView                  [30,579][724,615]        clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_title  text='输入邀请码'
+android.widget.TextView                  [724,579][814,615]       clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_subTitle  text='请输入'
+android.widget.ImageView                 [834,579][870,615]       clickable=false id=com.jxnews.jxttn:id/civ_itemLayout_right
+android.view.View                        [30,662][870,664]        clickable=false id=com.jxnews.jxttn:id/v_last_line
+android.widget.FrameLayout               [0,684][900,814]         clickable=true  id=com.jxnews.jxttn:id/item_account
+android.widget.TextView                  [30,731][814,767]        clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_title  text='账号信息'
+android.widget.ImageView                 [834,731][870,767]       clickable=false id=com.jxnews.jxttn:id/civ_itemLayout_right
+android.widget.FrameLayout               [0,816][900,946]         clickable=true  id=com.jxnews.jxttn:id/item_address
+android.widget.TextView                  [30,863][814,899]        clickable=false id=com.jxnews.jxttn:id/rtv_itemLayout_title  text='收货信息'
+android.widget.ImageView                 [834,863][870,899]       clickable=false id=com.jxnews.jxttn:id/civ_itemLayout_right
+android.widget.TextView                  [38,1466][862,1562]      clickable=true  id=com.jxnews.jxttn:id/btn_logout  text='退出登录'
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='10:20'  desc='10:20'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 97。'

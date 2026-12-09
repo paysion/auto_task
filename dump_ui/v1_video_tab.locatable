@@ -1,0 +1,75 @@
+# v1_video_tab total=92 locatable=74
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_launch_animation_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar_container
+android.widget.FrameLayout               [0,0][900,48]            clickable=false id=com.android.systemui:id/status_bar
+android.widget.LinearLayout              [0,0][860,48]            clickable=false id=com.android.systemui:id/status_bar_contents
+android.widget.FrameLayout               [8,0][430,48]            clickable=false id=com.android.systemui:id/status_bar_start_side_container
+android.widget.FrameLayout               [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_content
+android.widget.LinearLayout              [8,0][87,48]             clickable=false id=com.android.systemui:id/status_bar_start_side_except_heads_up
+android.widget.TextView                  [8,7][87,40]             clickable=false id=com.android.systemui:id/clock  text='17:39'  desc='17:39'
+android.widget.FrameLayout               [430,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_container
+android.widget.LinearLayout              [745,0][852,48]          clickable=false id=com.android.systemui:id/status_bar_end_side_content
+android.widget.LinearLayout              [745,2][852,46]          clickable=false id=com.android.systemui:id/system_icons
+android.widget.LinearLayout              [751,2][828,46]          clickable=false id=com.android.systemui:id/statusIcons
+android.widget.FrameLayout               [751,2][786,46]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.LinearLayout              [756,2][786,46]          clickable=false id=com.android.systemui:id/wifi_group
+android.widget.FrameLayout               [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_combo
+android.widget.ImageView                 [756,9][786,39]          clickable=false id=com.android.systemui:id/wifi_signal  desc='WLAN 信号满格。'
+android.widget.FrameLayout               [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_combo  desc='手机信号满格。'
+android.widget.LinearLayout              [786,2][816,46]          clickable=false id=com.android.systemui:id/mobile_group
+android.widget.ImageView                 [786,9][816,39]          clickable=false id=com.android.systemui:id/mobile_signal
+android.widget.LinearLayout              [828,10][844,37]         clickable=false id=com.android.systemui:id/battery  desc='正在充电，已完成百分之 72。'
+android.widget.LinearLayout              [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/action_bar_root
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=android:id/content
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/news_main_fl_main
+android.widget.FrameLayout               [0,0][900,1600]          clickable=false id=com.jxnews.jxttn:id/fl_content
+android.widget.FrameLayout               [0,0][900,1502]          clickable=false id=com.jxnews.jxttn:id/root_view
+android.widget.FrameLayout               [0,0][900,1502]          clickable=false id=com.jxnews.jxttn:id/fl_tab
+androidx.viewpager.widget.ViewPager      [0,0][900,1502]          clickable=false id=com.jxnews.jxttn:id/mvp_news
+android.widget.FrameLayout               [0,122][900,1502]        clickable=false id=com.jxnews.jxttn:id/root_view
+android.widget.FrameLayout               [0,122][900,1502]        clickable=false id=com.jxnews.jxttn:id/fl_recylerView
+androidx.recyclerview.widget.RecyclerView [0,122][900,1502]        clickable=false id=com.jxnews.jxttn:id/xrv_data
+android.widget.FrameLayout               [30,150][886,830]        clickable=false id=com.jxnews.jxttn:id/sigleliveroot
+android.widget.TextView                  [44,178][851,270]        clickable=false id=com.jxnews.jxttn:id/tv_title  text='直播丨“赓续红色血脉，普及社科新知” 2026年江西省社科普及宣传周主场启仪式'
+android.widget.TextView                  [44,279][835,306]        clickable=false id=com.jxnews.jxttn:id/rtv_LiveTimenews  text='时间：2026年09月23日 19时00分'
+android.widget.FrameLayout               [30,326][865,830]        clickable=false id=com.jxnews.jxttn:id/fl_video
+android.widget.FrameLayout               [30,326][865,830]        clickable=false id=com.jxnews.jxttn:id/fl_imgTag
+android.widget.ImageView                 [30,326][865,830]        clickable=false id=com.jxnews.jxttn:id/civ_pic_with_tag
+android.widget.RelativeLayout            [30,326][186,376]        clickable=false id=com.jxnews.jxttn:id/newstag
+android.widget.ImageView                 [30,326][186,376]        clickable=false id=com.jxnews.jxttn:id/newstagbg
+android.widget.TextView                  [73,339][153,363]        clickable=false id=com.jxnews.jxttn:id/newstagtext  text='直播预告'
+android.widget.ImageView                 [397,528][497,628]       clickable=false id=com.jxnews.jxttn:id/civ_playButton
+android.widget.FrameLayout               [30,858][886,1502]       clickable=false id=com.jxnews.jxttn:id/sigleliveroot
+android.widget.TextView                  [44,886][851,978]        clickable=false id=com.jxnews.jxttn:id/tv_title  text='直播｜青春会客厅 “慧眼识谣 清朗青春”  第四期主题访谈'
+android.widget.TextView                  [44,987][835,1014]       clickable=false id=com.jxnews.jxttn:id/rtv_LiveTimenews  text='时间：2026年09月19日 22时00分'
+android.widget.FrameLayout               [30,1034][865,1502]      clickable=false id=com.jxnews.jxttn:id/fl_video
+android.widget.FrameLayout               [30,1034][865,1502]      clickable=false id=com.jxnews.jxttn:id/fl_imgTag
+android.widget.ImageView                 [30,1034][865,1502]      clickable=false id=com.jxnews.jxttn:id/civ_pic_with_tag
+android.widget.RelativeLayout            [30,1034][186,1084]      clickable=false id=com.jxnews.jxttn:id/newstag
+android.widget.ImageView                 [30,1034][186,1084]      clickable=false id=com.jxnews.jxttn:id/newstagbg
+android.widget.TextView                  [73,1047][153,1071]      clickable=false id=com.jxnews.jxttn:id/newstagtext  text='直播回顾'
+android.widget.ImageView                 [397,1236][497,1336]     clickable=false id=com.jxnews.jxttn:id/civ_playButton
+android.widget.HorizontalScrollView      [0,48][900,122]          clickable=false id=com.jxnews.jxttn:id/vtl_vTab
+android.widget.TextView                  [277,65][341,104]        clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='直播'
+android.widget.TextView                  [371,65][435,104]        clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='热点'
+android.widget.TextView                  [465,65][529,104]        clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='拍客'
+android.widget.TextView                  [559,65][623,104]        clickable=true  id=com.jxnews.jxttn:id/tv_tab  text='精选'
+android.widget.LinearLayout              [0,1500][900,1600]       clickable=false id=com.jxnews.jxttn:id/news_main_bottom_tab_id
+android.view.ViewGroup                   [0,1502][180,1588]       clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [62,1508][118,1564]      clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [70,1564][110,1588]      clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='新闻'
+android.view.ViewGroup                   [180,1502][360,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [242,1508][298,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [240,1564][300,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='大江号'
+android.view.ViewGroup                   [360,1502][540,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [422,1508][478,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [430,1564][470,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='视频'
+android.view.ViewGroup                   [540,1502][720,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [602,1508][658,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.TextView                  [610,1564][650,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='活动'
+android.widget.FrameLayout               [720,1502][900,1600]     clickable=true  id=com.jxnews.jxttn:id/main_tab_mine
+android.view.ViewGroup                   [720,1502][900,1588]     clickable=false id=com.jxnews.jxttn:id/fl_tabContent
+android.widget.ImageView                 [782,1508][838,1564]     clickable=false id=com.jxnews.jxttn:id/civ_TabImg
+android.widget.FrameLayout               [818,1507][834,1533]     clickable=false id=com.jxnews.jxttn:id/main_tab_point
+android.widget.TextView                  [818,1517][834,1533]     clickable=false id=com.jxnews.jxttn:id/tv_point
+android.widget.TextView                  [790,1564][830,1588]     clickable=false id=com.jxnews.jxttn:id/rtv_TabText  text='我的'
