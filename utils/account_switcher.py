@@ -4,6 +4,7 @@ import core.uia as uia
 from config.accounts import ACCOUNTS, CURRENT_INDEX
 import config.settings as settings
 from utils.common import safe_run
+from utils.run_result import mask_account
 
 logger = logging.getLogger(__name__)
 
@@ -70,15 +71,16 @@ def logout():
 
 def login(username, password):
     """登录账号：我的 tab → 请登录入口 → 密码登录 → 填表 → 勾协议 → 登录"""
-    logger.info("准备登录账号：%s", username)
+    masked_username = mask_account(username)
+    logger.info("准备登录账号：%s", masked_username)
 
     _close_login_panel_if_open()
     if not _goto_mine():
         return False
 
     if _is_logged_in():
-        logger.info("当前已是登录状态（%s），无需重复登录", uia.text_of(settings.ID_NICKNAME))
-        return True
+        logger.error("当前已有账号登录，请先退出后再登录目标账号")
+        return False
 
     # 未登录时昵称控件变成「Hi, 请登录」入口
     if not uia.tap("「请登录」入口", rid=settings.ID_NICKNAME):
@@ -109,43 +111,58 @@ def login(username, password):
     uia.tap("底部「我的」tab", rid=settings.ID_BOTTOM_TAB_TEXT, text="我的")
     time.sleep(2)
     if not _is_logged_in():
-        logger.error("账号 %s 登录失败（我的页仍显示未登录）", username)
+        logger.error("账号 %s 登录失败（我的页仍显示未登录）", masked_username)
         return False
 
-    logger.success("账号 %s 登录成功！", username)
+    logger.success("账号 %s 登录成功！", masked_username)
     return True
 
 
 def ensure_logged_in(username, password):
-    """确保账号处于登录状态：到我的页检查登录态，未登录则登录。
+    """确保账号处于登录状态。
 
-    替代原 run_tasks 里的「OCR 识别未登录弹窗」方案——直接读昵称控件
-    （未登录时 text='Hi, 请登录'）更可靠。
+    当前 App 无法可靠读取登录手机号，因此已有登录态时不能确认它属于
+    目标账号。调用方应先使用 switch_to_account 显式退出再登录。
     """
     logger.info("检查登录状态…")
     if _goto_mine() and _is_logged_in():
-        logger.info("当前已登录（%s）", uia.text_of(settings.ID_NICKNAME))
-        return True
+        logger.warning("当前已有账号登录，无法确认目标账号；请先退出")
+        return False
     return login(username, password)
 
 
-def switch_to_next_account():
-    """从账号列表自动切换到下一个账号"""
+def switch_to_account(account) -> bool:
+    """退出当前账号并登录指定账号。
 
+    当前 App 无法可靠读取登录手机号，因此必须先退出，
+    避免把任务统计到设备上残留的另一个账号名下。
+    """
+    masked_username = mask_account(account.get("username", ""))
+    logger.info("切换并登录账号：%s", masked_username)
+
+    if not safe_run(logout, "退出"):
+        logger.error("退出当前账号失败，停止切换")
+        return False
+
+    login_fn = lambda: login(account["username"], account["password"])
+    if not safe_run(login_fn, "登录"):
+        logger.error("登录目标账号失败：%s", masked_username)
+        return False
+
+    logger.success("目标账号登录成功：%s", masked_username)
+    return True
+
+
+def switch_to_next_account() -> bool:
+    """兼容旧调用：从账号列表切换到下一个账号。"""
     global CURRENT_INDEX
 
     next_index = (CURRENT_INDEX + 1) % len(ACCOUNTS)
     account = ACCOUNTS[next_index]
 
-    logger.info("切换账号：%s → %s", CURRENT_INDEX, next_index)
+    logger.info("切换账号索引：%s → %s", CURRENT_INDEX, next_index)
+    if not switch_to_account(account):
+        return False
 
-    # 退出
-    safe_run(logout, "退出")
-
-    # 登录
-    safe_run(lambda: login(account["username"], account["password"]), "登录")
-
-    # 更新索引
     CURRENT_INDEX = next_index
-
-    logger.info("当前账号已切换为：%s", account['username'])
+    return True

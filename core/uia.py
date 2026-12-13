@@ -78,6 +78,30 @@ def tap(desc: str, rid=None, text=None, timeout=5.0, index=0) -> bool:
         return False
 
 
+def tap_ratio(desc: str, rid, x_ratio=0.2, y_ratio=0.75, timeout=5.0) -> bool:
+    """按控件 bounds 的相对位置点击，避开控件中心的浮层。"""
+    try:
+        obj = _obj(rid=rid)
+        if timeout and not obj.wait(timeout=timeout):
+            logger.error("[uia] 未找到 %s (id=%s)", desc, rid)
+            return False
+        bounds = obj.info.get("bounds") or {}
+        left = bounds.get("left", 0)
+        top = bounds.get("top", 0)
+        right = bounds.get("right", 0)
+        bottom = bounds.get("bottom", 0)
+        if right <= left or bottom <= top:
+            return False
+        x = int(left + (right - left) * x_ratio)
+        y = int(top + (bottom - top) * y_ratio)
+        device().click(x, y)
+        logger.info("[uia] 相对点击 %s (%s, %s)", desc, x, y)
+        return True
+    except Exception as exc:
+        logger.error("[uia] 相对点击 %s 失败: %s", desc, exc)
+        return False
+
+
 def tap_element(element, desc: str = "元素") -> bool:
     """点击已定位到的控件对象（避免再次按 id 取到列表里的第一个）"""
     try:
@@ -202,6 +226,14 @@ def swipe_up(y1=1200, y2=300, duration=0.3) -> None:
     x = d.info["displayWidth"] // 2
     d.swipe(x, y1, x, y2, duration)
     logger.info("[uia] 上滑 (%s, %s) -> (%s, %s)", x, y1, x, y2)
+
+
+def swipe_down(y1=300, y2=1200, duration=0.3) -> None:
+    """屏幕中线向下滑，用于短视频切换到下一个。"""
+    d = device()
+    x = d.info["displayWidth"] // 2
+    d.swipe(x, y1, x, y2, duration)
+    logger.info("[uia] 下滑 (%s, %s) -> (%s, %s)", x, y1, x, y2)
 
 
 def press_back() -> None:
