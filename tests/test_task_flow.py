@@ -164,6 +164,16 @@ class VideoTaskTests(unittest.TestCase):
         self.assertIn("未达到每日积分任务目标", missing_watch.error)
         self.assertIn("未达到每日积分任务目标", missing_share.error)
 
+    @patch("tasks.video.uia.tap")
+    @patch("tasks.video.uia.exists", return_value=True)
+    def test_fullscreen_playing_check_does_not_click_player(
+        self,
+        _exists,
+        tap,
+    ):
+        self.assertTrue(video._ensure_fullscreen_playing())
+        tap.assert_not_called()
+
     @patch("tasks.video._enter_fullscreen", return_value="恢复视频")
     @patch("tasks.video._goto_hot_videos", return_value=True)
     @patch("tasks.video.uia.exists", return_value=False)

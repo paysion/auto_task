@@ -123,29 +123,11 @@ def _clipboard_candidates():
 
 
 def _ensure_fullscreen_playing(timeout=10) -> bool:
-    """确认全屏视频进度在推进，必要时点击播放器恢复。"""
-    if not uia.exists(rid=selectors.ID_FULLSCREEN_PLAYER, timeout=3):
-        logger.warning("当前不在全屏播放器，尝试返回")
-        uia.press_back()
-        time.sleep(2)
-    if not uia.exists(rid=selectors.ID_FULLSCREEN_PLAYER, timeout=3):
-        return False
-
-    first = uia.attr_of(selectors.ID_PLAYER_PROGRESS, "contentDescription")
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        time.sleep(2)
-        pos = uia.attr_of(selectors.ID_PLAYER_PROGRESS, "contentDescription")
-        if pos and pos != first:
-            return True
-
-    logger.info("全屏进度未推进（停在 %s），点击播放器恢复播放", first)
-    if not uia.tap("全屏播放器", rid=selectors.ID_FULLSCREEN_PLAYER):
-        return False
-    time.sleep(3)
-    pos = uia.attr_of(selectors.ID_PLAYER_PROGRESS, "contentDescription")
-    return bool(pos and pos != first)
-
+    """当前全屏播放器无可靠进度节点，只判断是否仍在全屏页。"""
+    if uia.exists(rid=selectors.ID_FULLSCREEN_PLAYER, timeout=timeout):
+        return True
+    logger.warning("当前不在全屏播放器")
+    return False
 
 def _ensure_watch_screen():
     """分享后恢复到全屏视频页，确保后续 30 秒观看能在正确页面完成。"""
