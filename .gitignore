@@ -6,3 +6,6 @@ __pycache__/
 # 敏感配置（本地 .env 不入库，使用 config/.env.example 作为模板）
 .env
 config/.env
+
+# 运行产物
+logs/
