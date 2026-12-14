@@ -53,12 +53,8 @@ class MuMuTests(unittest.TestCase):
         ):
             self.assertTrue(mumu.check_device_ready("127.0.0.1:16384"))
 
-    def test_existing_device_is_reused_and_kept_for_if_launched_policy(self):
+    def test_existing_device_is_closed_after_session(self):
         with patch.object(
-            settings,
-            "MUMU_SHUTDOWN_POLICY",
-            "if_launched",
-        ), patch.object(
             mumu,
             "_manager_binary",
             return_value="MuMuManager.exe",
@@ -76,21 +72,22 @@ class MuMuTests(unittest.TestCase):
         ) as launch, patch.object(
             mumu,
             "shutdown_instance",
-        ) as shutdown:
+            return_value=True,
+        ) as shutdown, patch.object(
+            mumu,
+            "close_main_application",
+        ) as close_main:
             with mumu.emulator_session() as selected:
                 self.assertEqual(selected, "127.0.0.1:16384")
                 self.assertEqual(settings.DEVICE, "127.0.0.1:16384")
 
         launch.assert_not_called()
-        shutdown.assert_not_called()
+        shutdown.assert_called_once_with()
+        close_main.assert_called_once_with()
 
-    def test_existing_device_is_closed_for_always_policy(self):
+    def test_main_application_is_closed_even_if_instance_shutdown_fails(self):
         original_device = settings.DEVICE
         with patch.object(
-            settings,
-            "MUMU_SHUTDOWN_POLICY",
-            "always",
-        ), patch.object(
             mumu,
             "_manager_binary",
             return_value="MuMuManager.exe",
@@ -105,12 +102,17 @@ class MuMuTests(unittest.TestCase):
         ), patch.object(
             mumu,
             "shutdown_instance",
-            return_value=True,
-        ) as shutdown:
-            with mumu.emulator_session() as selected:
-                self.assertEqual(selected, "127.0.0.1:16384")
+            return_value=False,
+        ) as shutdown, patch.object(
+            mumu,
+            "close_main_application",
+        ) as close_main:
+            with self.assertRaises(mumu.MuMuError):
+                with mumu.emulator_session():
+                    pass
 
         shutdown.assert_called_once_with()
+        close_main.assert_called_once_with()
         self.assertEqual(settings.DEVICE, original_device)
 
     def test_launched_instance_is_closed_after_ready_timeout(self):
@@ -137,6 +139,9 @@ class MuMuTests(unittest.TestCase):
             "shutdown_instance",
             return_value=True,
         ) as shutdown, patch.object(
+            mumu,
+            "close_main_application",
+        ) as close_main, patch.object(
             mumu.time,
             "sleep",
         ):
@@ -147,6 +152,7 @@ class MuMuTests(unittest.TestCase):
         launch.assert_called_once_with()
         connect_adb.assert_called_once_with()
         shutdown.assert_called_once_with()
+        close_main.assert_called_once_with()
 
     def test_launch_instance_uses_configured_instance_index(self):
         with patch.object(
@@ -163,6 +169,27 @@ class MuMuTests(unittest.TestCase):
         run_manager.assert_called_once_with(
             ["control", "-v", "3", "launch"],
             description="启动 MuMu 实例",
+        )
+
+    def test_close_main_application_force_kills_process_tree(self):
+        with patch.object(
+            mumu,
+            "_process_running",
+            side_effect=[True, False],
+        ), patch.object(
+            mumu,
+            "_run_command",
+            return_value=Mock(),
+        ) as run_command, patch.object(
+            mumu.time,
+            "sleep",
+        ):
+            self.assertTrue(mumu.close_main_application())
+
+        run_command.assert_called_once_with(
+            ["taskkill", "/IM", "MuMuNxMain.exe", "/T", "/F"],
+            timeout=10,
+            description="关闭 MuMu 主程序",
         )
 
 

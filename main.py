@@ -49,7 +49,7 @@ def _parse_args(argv=None):
     parser.add_argument(
         "--manage-emulator",
         action="store_true",
-        help="执行前启动或复用 MuMu，结束后按策略关闭",
+        help="执行前启动或复用 MuMu，结束后关闭实例和主程序",
     )
     parser.add_argument(
         "--weekly-report",

@@ -147,13 +147,6 @@ MUMU_BOOT_TIMEOUT = _load_int_env("MUMU_BOOT_TIMEOUT", 180)
 MUMU_SHUTDOWN_TIMEOUT = _load_int_env("MUMU_SHUTDOWN_TIMEOUT", 60)
 MUMU_POLL_INTERVAL = _load_int_env("MUMU_POLL_INTERVAL", 5)
 MUMU_COMMAND_TIMEOUT = _load_int_env("MUMU_COMMAND_TIMEOUT", 60)
-MUMU_SHUTDOWN_POLICY = (
-    os.getenv("MUMU_SHUTDOWN_POLICY", "always").strip().lower() or "always"
-)
-if MUMU_SHUTDOWN_POLICY not in {"always", "if_launched"}:
-    raise RuntimeError(
-        "环境变量 MUMU_SHUTDOWN_POLICY 必须是 always 或 if_launched"
-    )
 
 RUN_HISTORY_PATH = "logs/run_history.jsonl"
 NOTIFICATION_STATE_PATH = "logs/notification_state.json"

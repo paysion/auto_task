@@ -11,6 +11,9 @@ import config.settings as settings
 
 logger = logging.getLogger(__name__)
 
+_MAIN_PROCESS_NAME = "MuMuNxMain.exe"
+_MAIN_CLOSE_TIMEOUT = 10
+
 
 class MuMuError(RuntimeError):
     """MuMu 启动、连接或关闭失败。"""
@@ -108,6 +111,19 @@ def _run_adb(
         description=description,
         warn_on_error=warn_on_error,
     )
+
+
+def _process_running(image_name: str) -> bool:
+    result = _run_command(
+        ["tasklist", "/FI", f"IMAGENAME eq {image_name}", "/NH"],
+        timeout=10,
+        description=f"检查进程 {image_name}",
+        warn_on_error=False,
+    )
+    if not result or result.returncode != 0:
+        return False
+    output = f"{result.stdout or ''}\n{result.stderr or ''}".lower()
+    return image_name.lower() in output
 
 
 def _device_state(device: str) -> str:
@@ -257,21 +273,42 @@ def shutdown_instance() -> bool:
         time.sleep(1)
 
 
+def close_main_application() -> bool:
+    """强制结束 MuMu 主程序，释放模拟器窗口占用的内存。"""
+    if not _process_running(_MAIN_PROCESS_NAME):
+        logger.info("[MuMu] 模拟器主程序未运行")
+        return True
+
+    logger.info("[MuMu] 关闭模拟器主程序")
+    _run_command(
+        ["taskkill", "/IM", _MAIN_PROCESS_NAME, "/T", "/F"],
+        timeout=10,
+        description="关闭 MuMu 主程序",
+    )
+
+    deadline = time.monotonic() + _MAIN_CLOSE_TIMEOUT
+    while _process_running(_MAIN_PROCESS_NAME):
+        if time.monotonic() >= deadline:
+            raise MuMuError("MuMu 主程序关闭超时")
+        time.sleep(1)
+
+    logger.info("[MuMu] 模拟器主程序已关闭")
+    return True
+
+
 @contextmanager
 def emulator_session():
-    """复用或启动 MuMu 实例，并在退出时按策略关闭。"""
+    """复用或启动 MuMu 实例，并在退出时关闭实例和主程序。"""
     _manager_binary()
     _adb_binary()
 
     original_device = settings.DEVICE
-    launched_by_script = False
     body_failed = False
-    shutdown_error = None
+    shutdown_errors = []
 
     try:
         selected = wait_for_ready(poll_manager=True)
         if selected is None:
-            launched_by_script = True
             launch_instance()
             time.sleep(min(3, max(1, settings.MUMU_POLL_INTERVAL)))
             connect_instance_adb()
@@ -293,19 +330,19 @@ def emulator_session():
         raise
     finally:
         try:
-            should_shutdown = (
-                launched_by_script
-                or settings.MUMU_SHUTDOWN_POLICY == "always"
-            )
-            if should_shutdown and not shutdown_instance():
-                shutdown_error = MuMuError("MuMu 实例关闭超时")
+            if not shutdown_instance():
+                shutdown_errors.append(MuMuError("MuMu 实例关闭超时"))
         except Exception as exc:
-            shutdown_error = exc
-        finally:
-            settings.DEVICE = original_device
+            shutdown_errors.append(exc)
+        try:
+            close_main_application()
+        except Exception as exc:
+            shutdown_errors.append(exc)
+        settings.DEVICE = original_device
 
-        if shutdown_error is not None:
+        if shutdown_errors:
+            message = "；".join(str(error) for error in shutdown_errors)
             if body_failed:
-                logger.error("[MuMu] 关闭实例失败：%s", shutdown_error)
+                logger.error("[MuMu] 关闭 MuMu 失败：%s", message)
             else:
-                raise shutdown_error
+                raise MuMuError(message)
