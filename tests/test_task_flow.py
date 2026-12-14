@@ -229,6 +229,24 @@ class VideoTaskTests(unittest.TestCase):
         swipe_up.assert_called_once()
         swipe_down.assert_called_once()
 
+    @patch("tasks.video.random.uniform", return_value=0.9)
+    @patch("tasks.video.time.sleep")
+    @patch("tasks.video.uia.text_of", return_value="新标题")
+    @patch("tasks.video.uia.swipe_up")
+    def test_go_next_video_uses_short_random_settle_time(
+        self,
+        swipe_up,
+        _text_of,
+        _sleep,
+        _uniform,
+    ):
+        result = video._go_next_video("旧标题")
+
+        self.assertEqual(result, "新标题")
+        swipe_up.assert_called_once()
+        _uniform.assert_called_once_with(0.8, 1.2)
+        _sleep.assert_called_once_with(0.9)
+
     @patch("tasks.video.time.sleep")
     @patch("tasks.video.uia.exists", return_value=True)
     @patch("tasks.video.adb.open_url")

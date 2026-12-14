@@ -1,5 +1,6 @@
 """视频页的看视频和去分享任务。"""
 import logging
+import random
 import time
 
 import core.adb as adb
@@ -193,7 +194,7 @@ def _go_next_video(current_title):
         ("下滑", uia.swipe_down),
     ):
         gesture()
-        time.sleep(2)
+        time.sleep(random.uniform(0.8, 1.2))
         next_title = uia.text_of(selectors.ID_VIDEO_TITLE)
         if next_title and next_title != current_title:
             logger.info("%s切换视频成功", gesture_name)

@@ -5,6 +5,7 @@
 页面控件清单见 dump_ui/UI_LOCATABILITY.md。
 """
 import logging
+import random
 import time
 
 import uiautomator2 as u2
@@ -217,23 +218,44 @@ def parse_duration(text: str) -> int:
     return seconds
 
 
-def swipe_up(y1=1200, y2=300, duration=0.3) -> None:
+def _human_vertical_swipe(
+    start_ratio,
+    end_ratio,
+    duration_range=(0.16, 0.24),
+) -> None:
+    """按屏幕比例生成带轻微抖动的竖滑，避免每次手势完全一致。"""
+    d = device()
+    width = d.info["displayWidth"]
+    height = d.info["displayHeight"]
+    center_x = width // 2
+    start_x = center_x + random.randint(-max(1, width // 40), max(1, width // 40))
+    start_y = int(height * random.uniform(*start_ratio))
+    end_x = start_x + random.randint(-max(1, width // 80), max(1, width // 80))
+    end_y = int(height * random.uniform(*end_ratio))
+    duration = random.uniform(*duration_range)
+
+    d.swipe(start_x, start_y, end_x, end_y, duration)
+    logger.info(
+        "[uia] 竖滑 (%s, %s) -> (%s, %s)，用时 %.2f 秒",
+        start_x,
+        start_y,
+        end_x,
+        end_y,
+        duration,
+    )
+
+
+def swipe_up() -> None:
     """屏幕中线向上滑（翻到下一个）。
 
     注意距离要够大：全屏播放器的竖向 ViewPager 实测 300px 的短滑翻不了页，
     需要约 900px 才能触发吸附。"""
-    d = device()
-    x = d.info["displayWidth"] // 2
-    d.swipe(x, y1, x, y2, duration)
-    logger.info("[uia] 上滑 (%s, %s) -> (%s, %s)", x, y1, x, y2)
+    _human_vertical_swipe((0.84, 0.89), (0.18, 0.23))
 
 
-def swipe_down(y1=300, y2=1200, duration=0.3) -> None:
+def swipe_down() -> None:
     """屏幕中线向下滑，用于短视频切换到下一个。"""
-    d = device()
-    x = d.info["displayWidth"] // 2
-    d.swipe(x, y1, x, y2, duration)
-    logger.info("[uia] 下滑 (%s, %s) -> (%s, %s)", x, y1, x, y2)
+    _human_vertical_swipe((0.18, 0.23), (0.84, 0.89))
 
 
 def press_back() -> None:
