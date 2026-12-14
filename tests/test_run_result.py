@@ -87,6 +87,16 @@ class RunResultTests(unittest.TestCase):
         self.assertEqual(mask_account(account["username"]), "138****5678")
         self.assertEqual(account_display_name(account), "主账号（138****5678）")
 
+    def test_feishu_open_id_is_not_written_to_history(self):
+        item = AccountResult(
+            account_key="a1",
+            display_name="账号A（138****0000）",
+            login_status=RunStatus.SUCCESS,
+            feishu_open_id="ou_account_a",
+        )
+
+        self.assertNotIn("feishu_open_id", item.to_dict())
+
 
 if __name__ == "__main__":
     unittest.main()

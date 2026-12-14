@@ -1,11 +1,10 @@
-﻿"""通知策略：即时失败、恢复通知、周报和状态去重。"""
+"""通知策略：每日关键任务失败通知、周报和状态去重。"""
 import logging
 from datetime import datetime, time, timedelta
 from typing import Any, Dict, Optional
 
 from reporting.formatter import (
     build_failure_message,
-    build_recovery_message,
     build_weekly_message,
     format_time,
 )
@@ -14,6 +13,8 @@ from utils.feishu_notifier import FeishuNotifier
 from utils.run_result import CycleResult, RunStatus
 
 logger = logging.getLogger(__name__)
+
+_DAILY_REQUIRED_TASK = "听新闻"
 
 
 class ReportingService:
@@ -50,9 +51,22 @@ class ReportingService:
     def can_notify(self) -> bool:
         return self.enabled and self.notifier is not None
 
+    @staticmethod
+    def _needs_daily_alert(account) -> bool:
+        if account.login_status != RunStatus.SUCCESS:
+            return True
+        listen_task = next(
+            (
+                task
+                for task in account.tasks
+                if task.name == _DAILY_REQUIRED_TASK
+            ),
+            None,
+        )
+        return listen_task is None or listen_task.status != RunStatus.SUCCESS
+
     def after_cycle(self, cycle: CycleResult) -> None:
         state = self.state.load()
-        previous_status = state.get("last_cycle_status")
         previous_run_id = state.get("last_cycle_run_id")
         if previous_run_id == cycle.run_id:
             return
@@ -64,10 +78,15 @@ class ReportingService:
 
         if self.can_notify:
             try:
-                if cycle.status != RunStatus.SUCCESS:
-                    self.notifier.send_text(build_failure_message(cycle))
-                elif previous_status in (RunStatus.PARTIAL, RunStatus.FAILED):
-                    self.notifier.send_text(build_recovery_message(cycle))
+                alert_accounts = [
+                    account
+                    for account in cycle.accounts
+                    if self._needs_daily_alert(account)
+                ]
+                if alert_accounts or not cycle.accounts:
+                    self.notifier.send_text(
+                        build_failure_message(cycle, alert_accounts)
+                    )
             except Exception as exc:
                 logger.error("发送执行状态通知失败：%s", exc)
 
@@ -80,6 +99,7 @@ class ReportingService:
             timespec="seconds"
         )
         self.state.save(state)
+
     def _weekly_due(self, now: datetime) -> datetime:
         days_since = (now.weekday() - self.weekly_weekday) % 7
         due = datetime.combine(
@@ -127,7 +147,7 @@ class ReportingService:
             return
         message = (
             "【大江任务脚本异常】\n"
-            f"时间：{_format_time(datetime.now())}\n"
+            f"时间：{format_time(datetime.now())}\n"
             f"异常：{type(error).__name__}: {error}\n"
             "详细日志：logs/task.log"
         )
@@ -162,4 +182,3 @@ class ReportingService:
             weekly_weekday=settings.WEEKLY_REPORT_WEEKDAY,
             weekly_time=settings.WEEKLY_REPORT_TIME,
         )
-

@@ -56,7 +56,12 @@ class FakeReporting:
 class SchedulerTests(unittest.TestCase):
     def setUp(self):
         self.accounts = [
-            {"name": "账号A", "username": "13812345678", "password": "a"},
+            {
+                "name": "账号A",
+                "username": "13812345678",
+                "password": "a",
+                "feishu_open_id": "ou_account_a",
+            },
             {"name": "账号B", "username": "13911112222", "password": "b"},
         ]
 
@@ -113,6 +118,7 @@ class SchedulerTests(unittest.TestCase):
 
         self.assertEqual(len(cycle.accounts), 2)
         self.assertEqual(cycle.accounts[0].status, RunStatus.SUCCESS)
+        self.assertEqual(cycle.accounts[0].feishu_open_id, "ou_account_a")
         self.assertEqual(cycle.accounts[1].status, RunStatus.FAILED)
         self.assertEqual(
             [task.status for task in cycle.accounts[1].tasks],

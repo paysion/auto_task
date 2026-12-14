@@ -110,6 +110,7 @@ class AccountResult:
     display_name: str
     login_status: str
     tasks: List[TaskResult] = field(default_factory=list)
+    feishu_open_id: str = ""  # 仅用于当轮通知，不写入执行历史
     started_at: datetime = field(default_factory=datetime.now)
     finished_at: datetime = field(default_factory=datetime.now)
     error: str = ""
@@ -150,6 +151,7 @@ class AccountResult:
             display_name=str(data.get("display_name", "")),
             login_status=str(data.get("login_status", RunStatus.FAILED)),
             tasks=[TaskResult.from_dict(item) for item in data.get("tasks", [])],
+            feishu_open_id=str(data.get("feishu_open_id", "")),
             started_at=_parse_datetime(data.get("started_at")),
             finished_at=_parse_datetime(data.get("finished_at")),
             error=str(data.get("error", "")),

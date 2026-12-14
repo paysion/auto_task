@@ -1,8 +1,9 @@
 """失败、恢复和周报消息格式化。"""
 from datetime import datetime
-from typing import Any, Dict, List
+from html import escape
+from typing import Any, Dict, List, Optional
 
-from utils.run_result import CycleResult, RunStatus, TaskResult
+from utils.run_result import AccountResult, CycleResult, RunStatus, TaskResult
 
 
 _STATUS_LABELS = {
@@ -65,8 +66,17 @@ def _task_line(task: TaskResult) -> str:
     return line
 
 
+def _account_heading(account) -> str:
+    open_id = str(getattr(account, "feishu_open_id", "") or "").strip()
+    if not open_id:
+        return account.display_name
+    label = escape(account.display_name)
+    user_id = escape(open_id, quote=True)
+    return f'<at user_id="{user_id}">{label}</at>'
+
+
 def _account_lines(account) -> List[str]:
-    lines = [account.display_name]
+    lines = [_account_heading(account)]
     lines.append(f"- 登录：{_status_label(account.login_status)}")
     if account.error:
         lines.append(f"- 账号异常：{account.error}")
@@ -75,18 +85,26 @@ def _account_lines(account) -> List[str]:
     return lines
 
 
-def build_failure_message(cycle: CycleResult) -> str:
+def build_failure_message(
+    cycle: CycleResult,
+    accounts: Optional[List[AccountResult]] = None,
+) -> str:
+    selected_accounts = list(
+        cycle.accounts if accounts is None else accounts
+    )
     lines = [
-        "【大江任务异常】",
+        "【大江每日任务异常】",
         f"时间：{format_time(cycle.started_at)} - {format_time(cycle.finished_at)}",
         (
             f"本轮：{len(cycle.accounts)} 个账号，"
-            f"{cycle.accounts_succeeded} 个成功，"
-            f"{cycle.accounts_with_issues} 个异常"
+            f"{len(selected_accounts)} 个账号需要处理"
         ),
         "",
     ]
-    for account in cycle.accounts:
+    if not selected_accounts:
+        lines.append("本轮没有账号执行结果，请检查账号配置。")
+        lines.append("")
+    for account in selected_accounts:
         lines.extend(_account_lines(account))
         lines.append("")
     lines.append("详细日志：logs/task.log")

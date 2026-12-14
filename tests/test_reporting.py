@@ -20,12 +20,19 @@ def task(name, status, metrics=None, error=""):
     )
 
 
-def account(key, name, login=RunStatus.SUCCESS, tasks=None):
+def account(
+    key,
+    name,
+    login=RunStatus.SUCCESS,
+    tasks=None,
+    feishu_open_id="",
+):
     return AccountResult(
         account_key=key,
         display_name=name,
         login_status=login,
         tasks=tasks or [],
+        feishu_open_id=feishu_open_id,
     )
 
 
@@ -56,6 +63,7 @@ class ReportingTests(unittest.TestCase):
                 account(
                     "a",
                     "账号A（138****0000）",
+                    feishu_open_id="ou_account_a",
                     tasks=[
                         task("看视频", RunStatus.SUCCESS, {"watched": 10, "watch_target": 10, "shared": 12, "share_target": 12, "points_earned": 10, "points_expected": 22}),
                         task(
@@ -80,9 +88,13 @@ class ReportingTests(unittest.TestCase):
 
         message = build_failure_message(item)
 
-        self.assertIn("【大江任务异常】", message)
+        self.assertIn("【大江每日任务异常】", message)
+        self.assertIn(
+            '<at user_id="ou_account_a">账号A（138****0000）</at>',
+            message,
+        )
         self.assertIn("账号A（138****0000）", message)
-        self.assertIn("账号B（139****1111）", message)
+        self.assertIn("\n账号B（139****1111）", message)
         self.assertIn("看视频：成功，看视频 10/10，去分享 12/12，积分 +10/22", message)
         self.assertIn("听新闻：部分完成，47/60 分钟", message)
         self.assertIn("登录：失败", message)
@@ -194,7 +206,7 @@ class ReportingTests(unittest.TestCase):
         self.assertIn("听新闻：107/120 分钟", message)
         self.assertIn("部分完成：1 轮", message)
 
-    def test_after_cycle_records_history_and_sends_failure(self):
+    def test_after_cycle_ignores_video_failure_when_listen_succeeds(self):
         notifier = FakeNotifier()
         with tempfile.TemporaryDirectory() as tmp:
             history = RunHistoryStore(Path(tmp) / "history.jsonl")
@@ -223,8 +235,7 @@ class ReportingTests(unittest.TestCase):
             service.after_cycle(item)
 
             self.assertEqual(len(history.load_all()), 1)
-            self.assertEqual(len(notifier.messages), 1)
-            self.assertIn("【大江任务异常】", notifier.messages[0])
+            self.assertEqual(len(notifier.messages), 0)
 
     def test_after_cycle_is_idempotent_for_same_run(self):
         notifier = FakeNotifier()
@@ -246,7 +257,7 @@ class ReportingTests(unittest.TestCase):
                         "账号A（138****0000）",
                         tasks=[
                             task("看视频", RunStatus.FAILED, {"watched": 0, "target": 12}),
-                            task("听新闻", RunStatus.SUCCESS, {"minutes": 60, "target": 60}),
+                            task("听新闻", RunStatus.PARTIAL, {"minutes": 30, "target": 60}),
                         ],
                     )
                 ],
@@ -257,7 +268,127 @@ class ReportingTests(unittest.TestCase):
 
             self.assertEqual(len(history.load_all()), 1)
             self.assertEqual(len(notifier.messages), 1)
-    def test_success_after_failure_sends_recovery_notice(self):
+            self.assertIn("【大江每日任务异常】", notifier.messages[0])
+
+    def test_after_cycle_only_notifies_accounts_that_need_attention(self):
+        notifier = FakeNotifier()
+        with tempfile.TemporaryDirectory() as tmp:
+            service = ReportingService(
+                notifier=notifier,
+                history=RunHistoryStore(Path(tmp) / "history.jsonl"),
+                state=NotificationStateStore(Path(tmp) / "state.json"),
+                weekly_enabled=False,
+            )
+            item = cycle(
+                "run-mixed",
+                datetime(2026, 12, 9, 2, 0),
+                [
+                    account(
+                        "a",
+                        "账号A（138****0000）",
+                        tasks=[
+                            task("看视频", RunStatus.SUCCESS),
+                            task("听新闻", RunStatus.FAILED, error="未进入听新闻页面"),
+                        ],
+                        feishu_open_id="ou_account_a",
+                    ),
+                    account(
+                        "b",
+                        "账号B（139****1111）",
+                        tasks=[
+                            task("看视频", RunStatus.PARTIAL),
+                            task("听新闻", RunStatus.SUCCESS),
+                        ],
+                        feishu_open_id="ou_account_b",
+                    ),
+                ],
+            )
+
+            service.after_cycle(item)
+
+            self.assertEqual(len(notifier.messages), 1)
+            self.assertIn(
+                '<at user_id="ou_account_a">账号A（138****0000）</at>',
+                notifier.messages[0],
+            )
+            self.assertNotIn("账号B（139****1111）", notifier.messages[0])
+
+    def test_after_cycle_notifies_login_failure(self):
+        notifier = FakeNotifier()
+        with tempfile.TemporaryDirectory() as tmp:
+            service = ReportingService(
+                notifier=notifier,
+                history=RunHistoryStore(Path(tmp) / "history.jsonl"),
+                state=NotificationStateStore(Path(tmp) / "state.json"),
+                weekly_enabled=False,
+            )
+            item = cycle(
+                "run-login-failed",
+                datetime(2026, 12, 9, 2, 0),
+                [
+                    account(
+                        "a",
+                        "账号A（138****0000）",
+                        login=RunStatus.FAILED,
+                        tasks=[
+                            TaskResult.skipped("看视频", "登录失败"),
+                            TaskResult.skipped("听新闻", "登录失败"),
+                        ],
+                    )
+                ],
+            )
+
+            service.after_cycle(item)
+
+            self.assertEqual(len(notifier.messages), 1)
+            self.assertIn("登录：失败", notifier.messages[0])
+
+    def test_after_cycle_notifies_missing_listen_result(self):
+        notifier = FakeNotifier()
+        with tempfile.TemporaryDirectory() as tmp:
+            service = ReportingService(
+                notifier=notifier,
+                history=RunHistoryStore(Path(tmp) / "history.jsonl"),
+                state=NotificationStateStore(Path(tmp) / "state.json"),
+                weekly_enabled=False,
+            )
+            item = cycle(
+                "run-missing-listen",
+                datetime(2026, 12, 9, 2, 0),
+                [
+                    account(
+                        "a",
+                        "账号A（138****0000）",
+                        tasks=[task("看视频", RunStatus.SUCCESS)],
+                    )
+                ],
+            )
+
+            service.after_cycle(item)
+
+            self.assertEqual(len(notifier.messages), 1)
+
+    def test_after_cycle_notifies_empty_account_configuration(self):
+        notifier = FakeNotifier()
+        with tempfile.TemporaryDirectory() as tmp:
+            service = ReportingService(
+                notifier=notifier,
+                history=RunHistoryStore(Path(tmp) / "history.jsonl"),
+                state=NotificationStateStore(Path(tmp) / "state.json"),
+                weekly_enabled=False,
+            )
+            item = cycle(
+                "run-no-accounts",
+                datetime(2026, 12, 9, 2, 0),
+                [],
+            )
+
+            service.after_cycle(item)
+
+            self.assertEqual(len(notifier.messages), 1)
+            self.assertIn("请检查账号配置", notifier.messages[0])
+
+    def test_success_after_failure_does_not_send_recovery_notice(self):
         notifier = FakeNotifier()
         with tempfile.TemporaryDirectory() as tmp:
             history = RunHistoryStore(Path(tmp) / "history.jsonl")
@@ -277,7 +408,7 @@ class ReportingTests(unittest.TestCase):
                         "账号A（138****0000）",
                         tasks=[
                             task("看视频", RunStatus.FAILED, {"watched": 0, "target": 12}),
-                            task("听新闻", RunStatus.SUCCESS, {"minutes": 60, "target": 60}),
+                            task("听新闻", RunStatus.FAILED, error="听新闻未完成"),
                         ],
                     )
                 ],
@@ -300,8 +431,25 @@ class ReportingTests(unittest.TestCase):
             service.after_cycle(failed)
             service.after_cycle(recovered)
 
-            self.assertEqual(len(notifier.messages), 2)
-            self.assertIn("【大江任务已恢复】", notifier.messages[1])
+            self.assertEqual(len(notifier.messages), 1)
+            self.assertIn("【大江每日任务异常】", notifier.messages[0])
+
+    def test_fatal_error_notification_is_formatted_and_sent(self):
+        notifier = FakeNotifier()
+        with tempfile.TemporaryDirectory() as tmp:
+            service = ReportingService(
+                notifier=notifier,
+                history=RunHistoryStore(Path(tmp) / "history.jsonl"),
+                state=NotificationStateStore(Path(tmp) / "state.json"),
+                weekly_enabled=False,
+            )
+
+            service.notify_fatal_error(RuntimeError("模拟器启动失败"))
+
+            self.assertEqual(len(notifier.messages), 1)
+            self.assertIn("【大江任务脚本异常】", notifier.messages[0])
+            self.assertIn("RuntimeError: 模拟器启动失败", notifier.messages[0])
+
     def test_weekly_message_includes_points_check_totals(self):
         item = cycle(
             "run-points",

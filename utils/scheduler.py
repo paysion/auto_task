@@ -96,6 +96,9 @@ def run_all_accounts(reporting_service=None) -> CycleResult:
                 display_name=display_name,
                 login_status=login_status,
                 tasks=tasks,
+                feishu_open_id=str(
+                    account.get("feishu_open_id", "") or ""
+                ).strip(),
                 started_at=started_at,
                 finished_at=datetime.now(),
                 error=account_error,
