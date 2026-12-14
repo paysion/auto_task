@@ -57,10 +57,30 @@ def _load_json_env(name, default):
         raise RuntimeError(f"环境变量 {name} 不是合法 JSON: {e}") from e
 
 
+def _load_csv_env(name, default):
+    """从环境变量读取逗号分隔的列表，自动去重并保留顺序。"""
+    raw = os.getenv(name, "").strip() or default
+    values = []
+    for item in raw.split(","):
+        value = item.strip()
+        if value and value not in values:
+            values.append(value)
+    return tuple(values)
+
+
 OCR_ACCOUNTS = _load_json_env("OCR_ACCOUNTS", [])
 
 
-DEVICE = "127.0.0.1:5555"
+ADB_EXECUTABLE = os.getenv("ADB_EXECUTABLE", "adb").strip() or "adb"
+ADB_DEVICES = _load_csv_env(
+    "ADB_DEVICES",
+    "127.0.0.1:16384,127.0.0.1:5555",
+)
+if not ADB_DEVICES:
+    raise RuntimeError("环境变量 ADB_DEVICES 至少需要包含一个设备地址")
+
+# 当前选中的设备。MuMu 管理流程启动后会根据实际就绪情况更新此值。
+DEVICE = ADB_DEVICES[0]
 
 SCREENSHOT_DIR = "templates/screenshots/"
 BUTTON_DIR = "templates/buttons/"
@@ -112,10 +132,28 @@ FEISHU_SECRET = os.getenv("FEISHU_SECRET", "").strip()
 FEISHU_TIMEOUT = _load_int_env("FEISHU_TIMEOUT", 8)
 FEISHU_MAX_ATTEMPTS = _load_int_env("FEISHU_MAX_ATTEMPTS", 3)
 
-DAILY_RUN_TIME = os.getenv("DAILY_RUN_TIME", "02:00").strip() or "02:00"
+DAILY_RUN_TIME = os.getenv("DAILY_RUN_TIME", "01:00").strip() or "01:00"
 WEEKLY_REPORT_ENABLED = _load_bool_env("WEEKLY_REPORT_ENABLED", True)
 WEEKLY_REPORT_WEEKDAY = 0  # 周一
 WEEKLY_REPORT_TIME = os.getenv("WEEKLY_REPORT_TIME", "09:00").strip() or "09:00"
+
+MUMU_MANAGER_PATH = os.getenv(
+    "MUMU_MANAGER_PATH",
+    r"D:\MySoftware\MuMuPlayer\nx_main\MuMuManager.exe",
+).strip()
+MUMU_INSTANCE_INDEX = _load_int_env("MUMU_INSTANCE_INDEX", 0)
+MUMU_INITIAL_READY_TIMEOUT = _load_int_env("MUMU_INITIAL_READY_TIMEOUT", 10)
+MUMU_BOOT_TIMEOUT = _load_int_env("MUMU_BOOT_TIMEOUT", 180)
+MUMU_SHUTDOWN_TIMEOUT = _load_int_env("MUMU_SHUTDOWN_TIMEOUT", 60)
+MUMU_POLL_INTERVAL = _load_int_env("MUMU_POLL_INTERVAL", 5)
+MUMU_COMMAND_TIMEOUT = _load_int_env("MUMU_COMMAND_TIMEOUT", 60)
+MUMU_SHUTDOWN_POLICY = (
+    os.getenv("MUMU_SHUTDOWN_POLICY", "always").strip().lower() or "always"
+)
+if MUMU_SHUTDOWN_POLICY not in {"always", "if_launched"}:
+    raise RuntimeError(
+        "环境变量 MUMU_SHUTDOWN_POLICY 必须是 always 或 if_launched"
+    )
 
 RUN_HISTORY_PATH = "logs/run_history.jsonl"
 NOTIFICATION_STATE_PATH = "logs/notification_state.json"

@@ -7,15 +7,19 @@ import pyperclip
 import urllib.parse
 import logging
 import math
-from config.settings import DEVICE
+import config.settings as settings
 
 logger = logging.getLogger(__name__)
+
+
+def _adb_prefix() -> str:
+    return f'"{settings.ADB_EXECUTABLE}" -s {settings.DEVICE}'
 
 
 def cmd(command: str) -> subprocess.CompletedProcess:
     """执行 ADB 命令，返回码非 0 时记录错误（不抛异常，由上层重试逻辑处理）"""
     result = subprocess.run(
-        f"adb -s {DEVICE} {command}",
+        f"{_adb_prefix()} {command}",
         shell=True,
         capture_output=True,
         text=True,
@@ -45,7 +49,7 @@ def screencap() -> "np.ndarray":
     """使用 ADB 对设备截图并返回 OpenCV 图像 (BGR)"""
     try:
         p = subprocess.Popen(
-            f"adb -s {DEVICE} exec-out screencap -p",
+            f"{_adb_prefix()} exec-out screencap -p",
             shell=True,
             stdout=subprocess.PIPE
         )
@@ -139,16 +143,24 @@ def wait_and_tap(desc: str, x: int, y: int, x0: int, y0: int,
     return False
 
 
-# 打开应用 adb -s 127.0.0.1:5555 shell am start -n
+# 打开应用 adb -s <当前设备> shell am start -n
 # com.jxnews.jxttn/com.zjonline.xsb_main.MainAliasActivity.MainAliasActivityDefault
-def open_app(package_name: str) -> None:
-    """打开应用"""
-    cmd(f'shell am start -n {package_name}')
+def open_app(package_name: str) -> bool:
+    """打开应用，并返回 ADB 启动命令是否成功。"""
+    result = cmd(f'shell am start -n {package_name}')
     logger.info("[adb shell] am start -n %s", package_name)
+    if result.returncode != 0:
+        logger.error(
+            "打开应用失败，返回码 %s：%s",
+            result.returncode,
+            (result.stderr or result.stdout or "").strip(),
+        )
+        return False
     time.sleep(15)
+    return True
 
 
-# 关闭应用 adb -s 127.0.0.1:5555 shell am force-stop com.jxnews.jxttn
+# 关闭应用 adb -s <当前设备> shell am force-stop com.jxnews.jxttn
 def close_app(package_name: str) -> None:
     """关闭应用"""
     cmd(f'shell am force-stop {package_name}')

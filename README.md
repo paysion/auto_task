@@ -12,13 +12,14 @@
 - 🚨 **失败即时通知**：任一账号出现失败或部分完成时，整轮结束后发送一条飞书汇总
 - 📅 **每周账号周报**：每周一汇总过去 7 天每个账号的成功轮次和任务指标
 - 🔁 **恢复通知**：上一轮失败、本轮全部成功后发送恢复通知
-- ⏰ **每日定时**：默认每天 02:00 执行一轮，启动时也会立即执行一次
+- ⏰ **每日定时**：支持常驻定时，也支持由 Windows 任务计划触发一次性执行
+- 🖥️ **模拟器托管**：命令行启动或复用 MuMu 实例，执行结束后自动关闭
 
 ## 环境要求
 
 - Windows（在 MuMu 模拟器上开发调试）
 - Python 3.8+
-- ADB（Android Debug Bridge），连接设备地址 `127.0.0.1:5555`
+- ADB（Android Debug Bridge），默认探测 `127.0.0.1:16384` 和 `127.0.0.1:5555`
 - 已安装「大江新闻」App（包名 `com.jxnews.jxttn`）的模拟器 / 真机
 - 可访问飞书机器人 Webhook 的网络环境
 
@@ -32,7 +33,7 @@ Copy-Item config\.env.example config\.env
 adb devices
 ```
 
-确认 `adb devices` 能列出 `127.0.0.1:5555`，并在 `config/.env` 中填写账号、API Key 和飞书配置。
+确认 `adb devices` 能列出可用的 MuMu ADB 地址，并在 `config/.env` 中填写账号、API Key 和飞书配置。
 
 ## 配置
 
@@ -50,7 +51,14 @@ adb devices
 | `FEISHU_MAX_ATTEMPTS` | 飞书发送最大尝试次数，默认 `3` |
 | `WEEKLY_REPORT_ENABLED` | 是否启用周报，默认 `true` |
 | `WEEKLY_REPORT_TIME` | 周报发送时间，默认 `09:00`，每周一发送 |
-| `DAILY_RUN_TIME` | 每日任务执行时间，默认 `02:00` |
+| `DAILY_RUN_TIME` | 常驻模式每日任务执行时间，默认 `01:00`；任务计划模式以任务时间为准 |
+| `MUMU_MANAGER_PATH` | `MuMuManager.exe` 绝对路径 |
+| `MUMU_INSTANCE_INDEX` | MuMu 实例编号，默认 `0` |
+| `ADB_EXECUTABLE` | ADB 可执行文件，默认使用 PATH 中的 `adb` |
+| `ADB_DEVICES` | 逗号分隔的 ADB 候选地址，按顺序探测 |
+| `MUMU_BOOT_TIMEOUT` | 冷启动后等待 Android 就绪的秒数，默认 `180` |
+| `MUMU_SHUTDOWN_TIMEOUT` | 关闭实例的等待秒数，默认 `60` |
+| `MUMU_SHUTDOWN_POLICY` | `always` 总是关闭；`if_launched` 仅关闭本次脚本启动的实例 |
 
 账号配置示例：
 
@@ -96,15 +104,47 @@ logs/notification_state.json    # 周报发送周期、上一轮状态等
 
 ## 运行
 
+常驻模式会立即执行一轮，之后按 `DAILY_RUN_TIME` 和 `WEEKLY_REPORT_TIME` 定时：
+
 ```bash
 python main.py
 ```
 
-启动后：
+一次性托管模式适合 Windows 任务计划：执行前先复用或启动 MuMu，等待 ADB 与 Android 就绪，任务结束后关闭实例：
 
-1. 立即执行一轮全部账号的“看视频 + 听新闻”任务
-2. 之后每天按 `DAILY_RUN_TIME` 定时执行
-3. 每周一按 `WEEKLY_REPORT_TIME` 发送周报
+```bash
+python main.py --once --manage-emulator
+```
+
+参数说明：
+
+- `--once`：只执行一轮全部账号任务，执行完立即退出，不进入常驻定时循环。
+- `--manage-emulator`：执行前检查 MuMu；已启动则直接复用，未启动则通过 `MuMuManager` 启动。任务结束后按 `MUMU_SHUTDOWN_POLICY` 关闭模拟器。
+
+因此，上面的组合命令表示：启动或复用 MuMu，等待 ADB 和 Android 就绪，执行一轮账号任务，然后关闭模拟器并退出脚本。具体每天几点运行由 Windows 任务计划的时间决定。
+
+也可以直接运行批处理：
+
+```bat
+run_daily.bat
+```
+
+脚本会按顺序探测 `ADB_DEVICES` 中的本机地址。只有 ADB 状态为 `device` 且 `sys.boot_completed=1` 时才视为就绪。MuMu 未就绪时，脚本会调用 `MuMuManager control -v <实例编号> launch`，并在启动阶段持续使用 `MuMuManager adb -v <实例编号>` 重试连接。模拟器就绪后会先打开“大江新闻”，确认启动命令成功后再执行账号任务。
+
+任务结束或启动等待过程中发生异常时，脚本都会按 `MUMU_SHUTDOWN_POLICY` 尝试关闭实例。周报可以单独发送：
+
+```bash
+python main.py --weekly-report
+```
+
+使用 Windows 任务计划时，可以在仓库根目录执行：
+
+```bat
+schtasks /Create /TN "auto_task_daily" /SC DAILY /ST 01:00 /TR "D:\Project\OtherProjects\auto_task\run_daily.bat" /F
+schtasks /Create /TN "auto_task_weekly" /SC WEEKLY /D MON /ST 09:00 /TR "D:\Project\OtherProjects\auto_task\run_weekly_report.bat" /F
+```
+
+任务计划应使用当前登录用户运行，不要使用 `SYSTEM`，否则 MuMu 桌面实例可能无法启动。
 
 任务执行采用严格账号隔离：每个账号都会先退出当前账号，再登录目标账号；如果退出失败，不会继续执行该账号任务，避免把结果统计到错误账号名下。
 
