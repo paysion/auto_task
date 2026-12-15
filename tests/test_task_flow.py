@@ -327,16 +327,33 @@ class ListenTaskTests(unittest.TestCase):
         recover,
     ):
         listen_status.side_effect = [
-            ("ing", 1, 59),
-            ("ing", 1, 59),
+            ("ing", 2, 58),
             ("done", None, 60),
         ]
 
-        outcome = listen_news._wait_for_listen_completion(59)
+        outcome = listen_news._wait_for_listen_completion(58)
 
         self.assertEqual(outcome.status, RunStatus.SUCCESS)
         self.assertEqual(outcome.metrics, {"minutes": 60, "target": 60})
         recover.assert_called_once()
+
+    @patch("tasks.listen_news._listen_status")
+    @patch("tasks.listen_news.uia.exists", return_value=True)
+    @patch("tasks.listen_news.time.sleep")
+    @patch("tasks.listen_news.time.monotonic", return_value=0)
+    def test_listen_wait_polls_every_ten_minutes(
+        self,
+        _monotonic,
+        sleep,
+        _exists,
+        listen_status,
+    ):
+        listen_status.return_value = ("done", None, 60)
+
+        outcome = listen_news._wait_for_listen_completion(0)
+
+        self.assertEqual(outcome.status, RunStatus.SUCCESS)
+        sleep.assert_called_once_with(600)
 
 
 class PointsTests(unittest.TestCase):
