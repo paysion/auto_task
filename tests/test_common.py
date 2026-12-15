@@ -3,7 +3,7 @@ import tests
 import unittest
 from unittest.mock import Mock, patch
 
-from utils.common import safe_run_result
+from utils.common import NonRetryableError, safe_run_result
 from utils.run_result import RunStatus, TaskOutcome
 
 
@@ -38,6 +38,18 @@ class SafeRunResultTests(unittest.TestCase):
         self.assertEqual(result.attempts, 1)
         self.assertEqual(result.error, "只完成了 10 个视频")
         self.assertEqual(task_fn.call_count, 1)
+
+    @patch("utils.common._restart_app")
+    def test_non_retryable_error_stops_immediately(self, restart_app):
+        task_fn = Mock(side_effect=NonRetryableError("手机号或密码错误"))
+
+        result = safe_run_result(task_fn, "登录", retries=3)
+
+        self.assertEqual(result.status, RunStatus.FAILED)
+        self.assertEqual(result.attempts, 1)
+        self.assertEqual(result.error, "手机号或密码错误")
+        self.assertEqual(task_fn.call_count, 1)
+        restart_app.assert_not_called()
 
 
 if __name__ == "__main__":

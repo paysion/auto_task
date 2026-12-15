@@ -10,6 +10,10 @@ from utils.run_result import RunStatus, TaskOutcome, TaskResult
 logger = logging.getLogger(__name__)
 
 
+class NonRetryableError(RuntimeError):
+    """当前轮次重试也无法恢复的业务错误。"""
+
+
 def _restart_app() -> None:
     try:
         adb.close_app(settings.DJ_NEWS_PACKAGE)
@@ -64,6 +68,16 @@ def safe_run_result(task_fn, name: str, retries: int = 3) -> TaskResult:
 
             last_error = error or f"{name} 执行失败"
             logger.error("%s 执行失败：%s", name, last_error)
+        except NonRetryableError as exc:
+            logger.error("执行 %s 失败且不可重试：%s", name, exc)
+            return TaskResult(
+                name=name,
+                status=RunStatus.FAILED,
+                attempts=attempt,
+                started_at=started_at,
+                finished_at=datetime.now(),
+                error=str(exc),
+            )
         except Exception as exc:
             last_error = f"{type(exc).__name__}: {exc}"
             logger.error("执行 %s 异常：%s", name, exc)

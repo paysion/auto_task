@@ -74,11 +74,17 @@ def run_all_accounts(reporting_service=None) -> CycleResult:
 
         logger.info("[Scheduler] 开始执行账号 %s", display_name)
         try:
-            if account_switcher.switch_to_account(account):
+            switch_result = account_switcher.switch_to_account(account)
+            if switch_result:
                 login_status = RunStatus.SUCCESS
                 tasks = _normalize_tasks(task_runner.run_tasks(account))
             else:
-                account_error = "登录失败，后续任务未执行"
+                account_error = str(
+                    getattr(switch_result, "error", "") or ""
+                ).strip()
+                account_error = (
+                    account_error or "登录失败，后续任务未执行"
+                )
                 logger.error("账号 %s 登录失败，跳过", display_name)
         except Exception as exc:
             account_error = f"{type(exc).__name__}: {exc}"

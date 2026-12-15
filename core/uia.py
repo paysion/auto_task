@@ -55,6 +55,34 @@ def exists(rid=None, text=None, timeout=0.0) -> bool:
         return False
 
 
+def dismiss_unlogin_prompt(timeout=1.0) -> bool:
+    """关闭启动时可能出现的未登录引导弹窗。
+
+    弹窗会拦住底部导航，因此选择「稍后再说」，由账号切换流程继续执行
+    密码登录，而不是在这里点「立即登录」。
+    """
+    later_text = settings.TEXT_UNLOGIN_LATER
+    if not exists(text=later_text, timeout=timeout):
+        return False
+
+    logger.info("[uia] 检测到未登录引导弹窗，选择「稍后再说」")
+    for attempt in range(2):
+        if tap(
+            "未登录引导「稍后再说」",
+            text=later_text,
+            timeout=1,
+        ):
+            time.sleep(0.8)
+            if not exists(text=later_text, timeout=0.3):
+                logger.info("[uia] 未登录引导弹窗已关闭")
+                return True
+        logger.warning(
+            "[uia] 未登录引导弹窗关闭失败（第 %s 次）",
+            attempt + 1,
+        )
+    return False
+
+
 def tap(desc: str, rid=None, text=None, timeout=5.0, index=0) -> bool:
     """定位并点击控件。
 
@@ -123,6 +151,29 @@ def text_of(rid, index=0, default="") -> str:
         return obj.get_text() or default
     except Exception:
         return default
+
+
+def clear_toast() -> None:
+    """清除 App 上一条 Toast，避免把旧提示误判成当前操作结果。"""
+    try:
+        device().clear_toast()
+    except Exception as exc:
+        logger.warning("[uia] 清除 Toast 失败: %s", exc)
+
+
+def toast_text(wait_timeout=0.0) -> str:
+    """读取 App 最近一条 Toast；没有提示时返回空字符串。"""
+    try:
+        return (
+            device().toast.get_message(
+                wait_timeout=wait_timeout,
+                default="",
+            )
+            or ""
+        )
+    except Exception as exc:
+        logger.warning("[uia] 读取 Toast 失败: %s", exc)
+        return ""
 
 
 def set_text(rid, text, desc="输入框") -> bool:

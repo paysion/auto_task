@@ -34,6 +34,9 @@ def _install_stubs():
         "tap_ratio",
         "set_text",
         "is_checked",
+        "clear_toast",
+        "toast_text",
+        "dismiss_unlogin_prompt",
     ):
         setattr(core_uia, name, Mock())
     sys.modules.setdefault("core.uia", core_uia)

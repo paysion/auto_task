@@ -61,6 +61,7 @@ ID_LOGIN_NAME = _ID + "et_name"                 # 手机号输入框（密码登
 ID_LOGIN_PWD = _ID + "et_pwd"                   # 密码输入框
 ID_LOGIN_BTN = _ID + "btn_login"                # 「登录」按钮
 ID_LOGIN_AGREE = _ID + "cb_agree"               # 用户协议勾选框（不勾登录会被拦）
+TEXT_UNLOGIN_LATER = "稍后再说"                  # 启动未登录引导弹窗的「稍后再说」
 
 # 积分任务页面
 ID_POINTS_TASK_ENTRY = _ID + "top_thumb"          # 我的页积分任务卡片顶部入口

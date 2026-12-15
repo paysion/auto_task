@@ -26,6 +26,7 @@ def account(
     login=RunStatus.SUCCESS,
     tasks=None,
     feishu_open_id="",
+    error="",
 ):
     return AccountResult(
         account_key=key,
@@ -33,6 +34,7 @@ def account(
         login_status=login,
         tasks=tasks or [],
         feishu_open_id=feishu_open_id,
+        error=error,
     )
 
 
@@ -78,6 +80,7 @@ class ReportingTests(unittest.TestCase):
                     "b",
                     "账号B（139****1111）",
                     login=RunStatus.FAILED,
+                    error="手机号或密码错误，请检查 config/.env",
                     tasks=[
                         TaskResult.skipped("看视频", "登录失败"),
                         TaskResult.skipped("听新闻", "登录失败"),
@@ -98,6 +101,10 @@ class ReportingTests(unittest.TestCase):
         self.assertIn("看视频：成功，看视频 10/10，去分享 12/12，积分 +10/22", message)
         self.assertIn("听新闻：部分完成，47/60 分钟", message)
         self.assertIn("登录：失败", message)
+        self.assertIn(
+            "账号异常：手机号或密码错误，请检查 config/.env",
+            message,
+        )
 
     def test_failure_message_does_not_duplicate_page_progress(self):
         item = cycle(

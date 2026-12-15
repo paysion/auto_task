@@ -53,6 +53,14 @@ class FakeReporting:
         self.cycle = cycle
 
 
+class FailedSwitch:
+    def __init__(self, error):
+        self.error = error
+
+    def __bool__(self):
+        return False
+
+
 class SchedulerTests(unittest.TestCase):
     def setUp(self):
         self.accounts = [
@@ -156,6 +164,24 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual(cycle.accounts[0].status, RunStatus.FAILED)
         self.assertEqual(cycle.accounts[1].status, RunStatus.SUCCESS)
         self.assertEqual(run_tasks.call_count, 1)
+
+    def test_login_failure_keeps_specific_reason_for_notification(self):
+        reporting = FakeReporting()
+        reason = "手机号或密码错误，请检查 config/.env"
+
+        with patch.object(
+            scheduler.accounts,
+            "ACCOUNTS",
+            self.accounts[:1],
+        ), patch.object(
+            scheduler.account_switcher,
+            "switch_to_account",
+            return_value=FailedSwitch(reason),
+        ):
+            cycle = scheduler.run_all_accounts(reporting_service=reporting)
+
+        self.assertEqual(cycle.accounts[0].error, reason)
+        self.assertEqual(cycle.accounts[0].status, RunStatus.FAILED)
 
 
 if __name__ == "__main__":

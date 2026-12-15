@@ -1,16 +1,63 @@
 import logging
 import time
+from dataclasses import dataclass
+
 import core.uia as uia
 from config.accounts import ACCOUNTS, CURRENT_INDEX
 import config.settings as settings
-from utils.common import safe_run
+from utils.common import NonRetryableError, safe_run_result
 from utils.run_result import mask_account
 
 logger = logging.getLogger(__name__)
 
+_CREDENTIAL_ERROR_MARKERS = (
+    "账号或密码错误",
+    "手机号或密码错误",
+    "用户名或密码错误",
+    "账号不存在",
+    "用户不存在",
+    "密码错误",
+)
+_LOGIN_LIMIT_MARKERS = (
+    "账号已被锁定",
+    "账号被锁定",
+    "账号已冻结",
+    "操作频繁",
+    "尝试次数过多",
+    "请稍后再试",
+)
+
+
+class LoginCredentialError(NonRetryableError):
+    """账号凭据无效，重复尝试只会增加风控风险。"""
+
+
+@dataclass(frozen=True)
+class AccountSwitchResult:
+    success: bool
+    error: str = ""
+
+    def __bool__(self) -> bool:
+        return self.success
+
+
+def _non_retryable_login_error(toast: str) -> str:
+    message = str(toast or "").strip()
+    if not message:
+        return ""
+    if any(marker in message for marker in _CREDENTIAL_ERROR_MARKERS):
+        return (
+            "手机号或密码错误，请检查 config/.env 中的 username 和 "
+            f"password；App 提示：{message}"
+        )
+    if any(marker in message for marker in _LOGIN_LIMIT_MARKERS):
+        return f"登录被限制，请稍后手动处理；App 提示：{message}"
+    return ""
+
 
 def _goto_mine() -> bool:
     """切到底部「我的」tab"""
+    uia.dismiss_unlogin_prompt()
     if not uia.tap("底部「我的」tab", rid=settings.ID_BOTTOM_TAB_TEXT, text="我的"):
         return False
     time.sleep(1.5)
@@ -103,9 +150,17 @@ def login(username, password):
         uia.tap("用户协议勾选框", rid=settings.ID_LOGIN_AGREE)
         time.sleep(0.5)
 
+    uia.clear_toast()
     if not uia.tap("「登录」按钮", rid=settings.ID_LOGIN_BTN):
         return False
-    time.sleep(3)
+
+    toast = uia.toast_text(wait_timeout=3)
+    login_error = _non_retryable_login_error(toast)
+    if login_error:
+        logger.error("账号 %s 登录失败：%s", masked_username, login_error)
+        raise LoginCredentialError(login_error)
+    if toast:
+        logger.warning("登录后收到 App 提示：%s", toast)
 
     # 验证登录结果：登录面板应关闭，我的页昵称不再是「请登录」
     uia.tap("底部「我的」tab", rid=settings.ID_BOTTOM_TAB_TEXT, text="我的")
@@ -131,7 +186,7 @@ def ensure_logged_in(username, password):
     return login(username, password)
 
 
-def switch_to_account(account) -> bool:
+def switch_to_account(account) -> AccountSwitchResult:
     """退出当前账号并登录指定账号。
 
     当前 App 无法可靠读取登录手机号，因此必须先退出，
@@ -140,17 +195,21 @@ def switch_to_account(account) -> bool:
     masked_username = mask_account(account.get("username", ""))
     logger.info("切换并登录账号：%s", masked_username)
 
-    if not safe_run(logout, "退出"):
-        logger.error("退出当前账号失败，停止切换")
-        return False
+    logout_result = safe_run_result(logout, "退出")
+    if not logout_result.is_success:
+        error = f"退出账号失败：{logout_result.error or '请检查当前页面'}"
+        logger.error(error)
+        return AccountSwitchResult(False, error)
 
     login_fn = lambda: login(account["username"], account["password"])
-    if not safe_run(login_fn, "登录"):
-        logger.error("登录目标账号失败：%s", masked_username)
-        return False
+    login_result = safe_run_result(login_fn, "登录")
+    if not login_result.is_success:
+        error = login_result.error or "登录失败，请检查账号配置或设备状态"
+        logger.error("登录目标账号失败：%s；%s", masked_username, error)
+        return AccountSwitchResult(False, error)
 
     logger.success("目标账号登录成功：%s", masked_username)
-    return True
+    return AccountSwitchResult(True)
 
 
 def switch_to_next_account() -> bool:
