@@ -15,6 +15,7 @@ class NonRetryableError(RuntimeError):
 
 
 def _restart_app() -> None:
+    """强制重启大江新闻，供任务重试前恢复页面状态。"""
     try:
         adb.close_app(settings.DJ_NEWS_PACKAGE)
         adb.open_app(
@@ -80,12 +81,12 @@ def safe_run_result(task_fn, name: str, retries: int = 3) -> TaskResult:
             )
         except Exception as exc:
             last_error = f"{type(exc).__name__}: {exc}"
-            logger.error("执行 %s 异常：%s", name, exc)
+            logger.exception("执行 %s 异常（第 %s 次）", name, attempt)
 
         if attempt < retries:
             _restart_app()
 
-    logger.error("执行 %s 最终失败，跳过", name)
+    logger.error("执行 %s 最终失败，跳过：%s", name, last_error)
     return TaskResult(
         name=name,
         status=RunStatus.FAILED,

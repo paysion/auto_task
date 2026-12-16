@@ -8,7 +8,7 @@ import core.uia as uia
 import config.selectors as selectors
 from config.requirements import LISTEN_POINTS_TARGET, VIDEO_TOTAL_POINTS
 from tasks.navigation import goto_bottom_tab
-from utils.run_result import RunStatus
+from utils.run_result import RunStatus, status_label
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +18,7 @@ _BOUNDS_RE = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 
 
 def _bounds_center(bounds):
+    """解析 Android bounds 字符串并返回控件中心坐标。"""
     match = _BOUNDS_RE.match(bounds or "")
     if not match:
         return None
@@ -26,6 +27,7 @@ def _bounds_center(bounds):
 
 
 def _text_nodes_from_xml(xml):
+    """从 UI XML 中提取带中心坐标的非空文本节点。"""
     root = ET.fromstring(xml)
     nodes = []
     for node in root.iter("node"):
@@ -71,6 +73,7 @@ def _parse_task_statuses_from_nodes(nodes, task_names=DEFAULT_TASKS):
 
 
 def _read_page_statuses(task_names=DEFAULT_TASKS):
+    """读取当前积分任务 WebView，并解析指定任务状态。"""
     xml = uia.device().dump_hierarchy()
     return _parse_task_statuses_from_nodes(_text_nodes_from_xml(xml), task_names)
 
@@ -104,6 +107,8 @@ def read_daily_task_statuses(task_names=DEFAULT_TASKS):
 
 
 def _apply_page_status(result, info, expected_points, label):
+    """用积分页进度覆盖单任务结果，并记录积分指标。"""
+    previous_status = result.status
     result.metrics["points_checked"] = True
     result.metrics["points_expected"] = expected_points
     result.metrics["points_task_progress"] = info["progress"]
@@ -122,10 +127,25 @@ def _apply_page_status(result, info, expected_points, label):
         result.status = RunStatus.FAILED
         result.error = f"积分任务页面显示{label}未完成"
 
+    logger_fn = (
+        logger.info
+        if result.status == RunStatus.SUCCESS
+        else logger.warning
+    )
+    logger_fn(
+        "积分任务核对更新「%s」：%s -> %s；积分页 %s/%s",
+        label,
+        status_label(previous_status),
+        status_label(result.status),
+        info["progress"],
+        info["max"],
+    )
+
 
 def attach_task_status_metrics(results, statuses):
     """使用积分任务页面覆盖执行结果中的任务完成状态和指标。"""
     if not statuses:
+        logger.warning("积分任务核对未取得任务状态，保留任务执行结果")
         for result in results:
             result.metrics["points_checked"] = False
         return
@@ -135,8 +155,14 @@ def attach_task_status_metrics(results, statuses):
             watch = statuses.get("看视频")
             share = statuses.get("去分享")
             if not watch and not share:
+                logger.warning("积分任务核对未取得「看视频/去分享」状态")
                 result.metrics["points_checked"] = False
                 continue
+            previous_status = result.status
+            local_watched = result.metrics.get("watched", 0)
+            local_watch_target = result.metrics.get("watch_target", 10)
+            local_shared = result.metrics.get("shared", 0)
+            local_share_target = result.metrics.get("share_target", 12)
             result.metrics["watch_progress"] = watch["progress"] if watch else 0
             result.metrics["watch_max"] = watch["max"] if watch else 10
             result.metrics["watch_completed"] = watch["completed"] if watch else False
@@ -158,6 +184,30 @@ def attach_task_status_metrics(results, statuses):
             else:
                 result.status = RunStatus.PARTIAL
                 result.error = "积分任务页面显示看视频或去分享未完成"
+            logger_fn = (
+                logger.info
+                if result.status == RunStatus.SUCCESS
+                else logger.warning
+            )
+            logger_fn(
+                (
+                    "积分任务核对更新「看视频」：%s -> %s；"
+                    "本地观看 %s/%s、分享 %s/%s；"
+                    "积分页观看 %s/%s、分享 %s/%s、积分 %s/%s"
+                ),
+                status_label(previous_status),
+                status_label(result.status),
+                local_watched,
+                local_watch_target,
+                local_shared,
+                local_share_target,
+                result.metrics["watch_progress"],
+                result.metrics["watch_max"],
+                result.metrics["share_progress"],
+                result.metrics["share_max"],
+                result.metrics["points_earned"],
+                result.metrics["points_expected"],
+            )
         elif result.name == "听新闻":
             listen = statuses.get("听新闻")
             if listen:

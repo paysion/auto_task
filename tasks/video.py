@@ -109,18 +109,70 @@ def _enter_fullscreen() -> str:
         return ""
     return uia.text_of(selectors.ID_VIDEO_TITLE)
 
-def _clipboard_candidates():
-    """依次读取 PC 和设备剪贴板，兼容 MuMu 剪贴板偶发不可用。"""
+def _new_clipboard_state():
+    """创建一次视频任务共享的剪贴板读取状态。"""
+    return {
+        "pc_error": "",
+        "device_error": "",
+        "pc_error_logged": False,
+        "device_error_logged": False,
+        "sources": {},
+    }
+
+
+def _clipboard_candidates(state=None):
+    """优先读取设备剪贴板，再尝试 PC 剪贴板作为兜底。"""
+    state = state if state is not None else _new_clipboard_state()
     values = []
+    state["sources"] = {}
+
     try:
-        values.append(adb.get_clipboard())
+        value = str(uia.device().clipboard or "")
+        if value:
+            values.append(value)
+            state["sources"][value] = "设备剪贴板"
     except Exception as exc:
-        logger.warning("读取 PC 剪贴板失败：%s", exc)
+        state["device_error"] = f"{type(exc).__name__}: {exc}"
+        if not state["device_error_logged"]:
+            logger.warning(
+                "读取设备剪贴板失败，将尝试 PC 剪贴板兜底；"
+                "后续同类错误不再逐次记录：%s",
+                exc,
+            )
+            state["device_error_logged"] = True
+
     try:
-        values.append(uia.device().clipboard or "")
+        value = str(adb.get_clipboard() or "")
+        if value and value not in values:
+            values.append(value)
+            state["sources"][value] = "PC 剪贴板"
     except Exception as exc:
-        logger.warning("读取设备剪贴板失败：%s", exc)
+        state["pc_error"] = f"{type(exc).__name__}: {exc}"
+        if not state["pc_error_logged"]:
+            message = "PC 剪贴板不可用"
+            if state["sources"]:
+                message += "，本次任务继续使用设备剪贴板"
+            logger.warning(
+                "%s；后续同类错误不再逐次记录：%s",
+                message,
+                exc,
+            )
+            state["pc_error_logged"] = True
     return values
+
+
+def _clipboard_failure_detail(state):
+    """汇总设备端和 PC 端剪贴板未取得链接的原因。"""
+    details = []
+    if state.get("device_error"):
+        details.append("设备剪贴板异常")
+    else:
+        details.append("设备剪贴板未返回新链接")
+    if state.get("pc_error"):
+        details.append("PC 剪贴板异常")
+    else:
+        details.append("PC 剪贴板未返回新链接")
+    return "；".join(details)
 
 
 def _ensure_fullscreen_playing(timeout=10) -> bool:
@@ -140,10 +192,15 @@ def _ensure_watch_screen():
     return bool(_enter_fullscreen())
 
 
-def _share_current_video(previous_url=""):
+def _share_current_video(previous_url="", clipboard_state=None):
     """分享当前视频，返回 (是否成功, 链接, 错误摘要)。"""
+    clipboard_state = (
+        clipboard_state
+        if clipboard_state is not None
+        else _new_clipboard_state()
+    )
     baseline_urls = {
-        value for value in _clipboard_candidates()
+        value for value in _clipboard_candidates(clipboard_state)
         if value and value.startswith("https://dj.jxnews.com.cn/")
     }
     if not uia.tap("分享按钮", rid=selectors.ID_SHARE):
@@ -156,7 +213,7 @@ def _share_current_video(previous_url=""):
     url = ""
     for _ in range(4):
         time.sleep(0.5)
-        for candidate in _clipboard_candidates():
+        for candidate in _clipboard_candidates(clipboard_state):
             if (
                 candidate
                 and candidate.startswith("https://dj.jxnews.com.cn/")
@@ -170,9 +227,16 @@ def _share_current_video(previous_url=""):
 
     if not url:
         uia.tap("取消分享面板", rid=selectors.ID_SHARE_CANCEL)
-        return False, "", "未读取到新的分享链接"
+        return (
+            False,
+            "",
+            f"未读取到新的分享链接（{_clipboard_failure_detail(clipboard_state)}）",
+        )
 
-    logger.info("分享链接获取成功")
+    logger.info(
+        "分享链接获取成功（来源：%s）",
+        clipboard_state["sources"].get(url, "未知"),
+    )
     adb.open_url(url)
     uia.press_back()
     time.sleep(2)
@@ -204,6 +268,7 @@ def _go_next_video(current_title):
 
 
 def _video_outcome(watched, shared, watch_target, share_target, last_share_error=""):
+    """按观看数和分享数生成成功、部分完成或失败结果。"""
     metrics = {
         "watched": watched,
         "watch_target": watch_target,
@@ -248,6 +313,7 @@ def task_watch_video(
     shared = 0
     last_shared_url = ""
     last_share_error = ""
+    clipboard_state = _new_clipboard_state()
     attempts = 0
 
     while (
@@ -274,7 +340,10 @@ def task_watch_video(
         if shared < share_target:
             share_ok = False
             for share_attempt in range(1, VIDEO_SHARE_RETRY_TIMES + 1):
-                share_ok, url, last_share_error = _share_current_video(last_shared_url)
+                share_ok, url, last_share_error = _share_current_video(
+                    last_shared_url,
+                    clipboard_state,
+                )
                 if share_ok:
                     shared += 1
                     last_shared_url = url

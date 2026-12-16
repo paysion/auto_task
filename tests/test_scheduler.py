@@ -183,6 +183,90 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual(cycle.accounts[0].error, reason)
         self.assertEqual(cycle.accounts[0].status, RunStatus.FAILED)
 
+    def test_account_result_logs_final_status_metrics_and_attempts(self):
+        reporting = FakeReporting()
+        tasks = [
+            TaskResult(
+                name="看视频",
+                status=RunStatus.PARTIAL,
+                attempts=1,
+                metrics={
+                    "watched": 10,
+                    "watch_target": 10,
+                    "shared": 12,
+                    "share_target": 12,
+                    "watch_progress": 6,
+                    "watch_max": 10,
+                    "share_progress": 12,
+                    "share_max": 12,
+                    "points_earned": 18,
+                    "points_expected": 22,
+                },
+                error="积分任务页面显示看视频或去分享未完成",
+            ),
+            TaskResult(
+                name="听新闻",
+                status=RunStatus.SUCCESS,
+                attempts=2,
+                metrics={"minutes": 60, "target": 60},
+            ),
+        ]
+
+        with patch.object(
+            scheduler.accounts,
+            "ACCOUNTS",
+            self.accounts[:1],
+        ), patch.object(
+            scheduler.account_switcher,
+            "switch_to_account",
+            return_value=True,
+        ), patch.object(
+            scheduler.task_runner,
+            "run_tasks",
+            return_value=tasks,
+        ), patch.object(
+            scheduler.logger,
+            "warning",
+        ) as warning, patch.object(
+            scheduler.logger,
+            "info",
+        ) as info:
+            scheduler.run_all_accounts(reporting_service=reporting)
+
+        warning_messages = []
+        for call in warning.call_args_list:
+            if not call.args:
+                continue
+            message = str(call.args[0])
+            if len(call.args) > 1:
+                message = message % call.args[1:]
+            warning_messages.append(message)
+
+        info_messages = []
+        for call in info.call_args_list:
+            if not call.args:
+                continue
+            message = str(call.args[0])
+            if len(call.args) > 1:
+                message = message % call.args[1:]
+            info_messages.append(message)
+        self.assertTrue(
+            any(
+                "账号A" in message
+                and "执行结果：部分完成" in message
+                and "看视频 6/10" in message
+                and "听新闻：成功（尝试 2 次）" in message
+                for message in warning_messages
+            ),
+            warning_messages,
+        )
+        self.assertTrue(
+            any(
+                "0 个成功，1 个部分完成，0 个失败" in message
+                for message in info_messages
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

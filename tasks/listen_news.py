@@ -5,7 +5,13 @@ import time
 
 import core.uia as uia
 import config.selectors as selectors
-from config.requirements import LISTEN_GRACE_SECONDS, LISTEN_POLL_SECONDS, LISTEN_STALL_LIMIT, LISTEN_TARGET_MINUTES
+from config.requirements import (
+    LISTEN_GRACE_SECONDS,
+    LISTEN_POLL_SECONDS,
+    LISTEN_STALL_LIMIT,
+    LISTEN_TARGET_MINUTES,
+    LISTEN_ZERO_PROGRESS_RECOVERY_LIMIT,
+)
 from tasks.navigation import goto_bottom_tab
 from utils.run_result import TaskOutcome
 
@@ -39,6 +45,7 @@ def _read_listen_status_with_retry(attempts=3, interval=2):
 
 
 def _listen_partial_outcome(minutes, error):
+    """根据已听分钟数生成部分完成或失败结果。"""
     value = minutes if minutes is not None else 0
     metrics = {"minutes": value, "target": LISTEN_TARGET_MINUTES}
     if value > 0:
@@ -89,6 +96,7 @@ def _wait_for_listen_completion(initial_minutes, max_wait_seconds=None):
     deadline = time.monotonic() + max_wait_seconds
     stalled_polls = 0
     unknown_polls = 0
+    zero_progress_recoveries = 0
 
     while time.monotonic() < deadline:
         now = time.monotonic()
@@ -125,16 +133,35 @@ def _wait_for_listen_completion(initial_minutes, max_wait_seconds=None):
         if minutes is not None and minutes > last_minutes:
             last_minutes = minutes
             stalled_polls = 0
+            zero_progress_recoveries = 0
         else:
             stalled_polls += 1
 
         if stalled_polls >= LISTEN_STALL_LIMIT:
+            if (
+                last_minutes == 0
+                and zero_progress_recoveries
+                >= LISTEN_ZERO_PROGRESS_RECOVERY_LIMIT
+            ):
+                return _listen_partial_outcome(
+                    last_minutes,
+                    (
+                        "听新闻零进度恢复后仍无进展"
+                        f"（{last_minutes}/{LISTEN_TARGET_MINUTES} 分钟）"
+                    ),
+                )
             if not _recover_listen_playback():
                 return _listen_partial_outcome(
                     last_minutes,
                     f"听新闻进度停滞且恢复播放失败（{last_minutes}/{LISTEN_TARGET_MINUTES} 分钟）",
                 )
             stalled_polls = 0
+            if last_minutes == 0:
+                zero_progress_recoveries += 1
+                logger.warning(
+                    "听新闻仍为 0 分钟，将在下一次 %s 秒轮询时复核",
+                    LISTEN_POLL_SECONDS,
+                )
 
     return _listen_partial_outcome(
         last_minutes,

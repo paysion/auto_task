@@ -6,10 +6,25 @@ from typing import Any, Dict, List, Optional
 
 
 class RunStatus:
+    """任务、账号和整轮执行使用的状态常量。"""
+
     SUCCESS = "success"
     PARTIAL = "partial"
     FAILED = "failed"
     SKIPPED = "skipped"
+
+
+RUN_STATUS_LABELS = {
+    RunStatus.SUCCESS: "成功",
+    RunStatus.PARTIAL: "部分完成",
+    RunStatus.FAILED: "失败",
+    RunStatus.SKIPPED: "未执行",
+}
+
+
+def status_label(status: str) -> str:
+    """将内部状态值转换为中文展示文本。"""
+    return RUN_STATUS_LABELS.get(status, status)
 
 
 def mask_account(username: str) -> str:
@@ -30,6 +45,7 @@ def account_key(username: str) -> str:
 
 
 def account_display_name(account: Dict[str, Any]) -> str:
+    """优先组合账号别名与脱敏账号，用于日志和通知。"""
     masked = mask_account(account.get("username", ""))
     alias = str(account.get("name", "")).strip()
     if alias:
@@ -38,10 +54,12 @@ def account_display_name(account: Dict[str, Any]) -> str:
 
 
 def _iso(value: datetime) -> str:
+    """将时间格式化为精确到秒的 ISO 字符串。"""
     return value.isoformat(timespec="seconds")
 
 
 def _parse_datetime(value: Optional[str]) -> datetime:
+    """解析历史时间字符串，缺失或非法时回退到当前时间。"""
     if not value:
         return datetime.now()
     try:
@@ -52,6 +70,8 @@ def _parse_datetime(value: Optional[str]) -> datetime:
 
 @dataclass
 class TaskResult:
+    """单个任务在一次账号执行中的最终结果。"""
+
     name: str
     status: str
     attempts: int = 1
@@ -62,14 +82,17 @@ class TaskResult:
 
     @property
     def is_success(self) -> bool:
+        """任务是否完全成功。"""
         return self.status == RunStatus.SUCCESS
 
     @property
     def has_issue(self) -> bool:
+        """任务是否存在失败、部分完成或跳过等异常。"""
         return self.status != RunStatus.SUCCESS
 
     @classmethod
     def skipped(cls, name: str, reason: str) -> "TaskResult":
+        """构造未执行任务结果，并记录跳过原因。"""
         now = datetime.now()
         return cls(
             name=name,
@@ -81,6 +104,7 @@ class TaskResult:
         )
 
     def to_dict(self) -> Dict[str, Any]:
+        """转换为可写入 JSON 历史的字典。"""
         return {
             "name": self.name,
             "status": self.status,
@@ -93,6 +117,7 @@ class TaskResult:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "TaskResult":
+        """从历史字典恢复任务结果。"""
         return cls(
             name=str(data.get("name", "")),
             status=str(data.get("status", RunStatus.FAILED)),
@@ -106,6 +131,8 @@ class TaskResult:
 
 @dataclass
 class AccountResult:
+    """单个账号的登录状态、任务结果和当轮通知信息。"""
+
     account_key: str
     display_name: str
     login_status: str
@@ -117,6 +144,7 @@ class AccountResult:
 
     @property
     def status(self) -> str:
+        """根据登录状态和各任务状态汇总账号结果。"""
         if self.login_status != RunStatus.SUCCESS:
             return RunStatus.FAILED
         if not self.tasks:
@@ -130,9 +158,11 @@ class AccountResult:
 
     @property
     def is_success(self) -> bool:
+        """账号是否登录成功且全部任务成功。"""
         return self.status == RunStatus.SUCCESS
 
     def to_dict(self) -> Dict[str, Any]:
+        """转换为执行历史字典，不写入仅用于通知的 open_id。"""
         return {
             "account_key": self.account_key,
             "display_name": self.display_name,
@@ -146,6 +176,7 @@ class AccountResult:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "AccountResult":
+        """从历史字典恢复账号结果。"""
         return cls(
             account_key=str(data.get("account_key", "")),
             display_name=str(data.get("display_name", "")),
@@ -160,6 +191,8 @@ class AccountResult:
 
 @dataclass
 class CycleResult:
+    """一次定时执行中全部账号的结果集合。"""
+
     run_id: str
     accounts: List[AccountResult] = field(default_factory=list)
     started_at: datetime = field(default_factory=datetime.now)
@@ -167,6 +200,7 @@ class CycleResult:
 
     @property
     def status(self) -> str:
+        """根据全部账号状态汇总整轮执行结果。"""
         if not self.accounts:
             return RunStatus.FAILED
         statuses = [account.status for account in self.accounts]
@@ -178,28 +212,40 @@ class CycleResult:
 
     @property
     def is_success(self) -> bool:
+        """整轮执行是否全部账号成功。"""
         return self.status == RunStatus.SUCCESS
 
     @property
     def accounts_succeeded(self) -> int:
+        """返回完全成功的账号数量。"""
         return sum(1 for account in self.accounts if account.is_success)
 
     @property
     def accounts_failed(self) -> int:
+        """返回最终状态为失败的账号数量。"""
         return sum(1 for account in self.accounts if account.status == RunStatus.FAILED)
 
     @property
+    def accounts_partial(self) -> int:
+        """返回部分完成的账号数量。"""
+        return sum(1 for account in self.accounts if account.status == RunStatus.PARTIAL)
+
+    @property
     def accounts_with_issues(self) -> int:
+        """返回所有未完全成功的账号数量。"""
         return sum(1 for account in self.accounts if not account.is_success)
 
     @property
     def duration_seconds(self) -> int:
+        """返回整轮执行的持续秒数。"""
         return max(0, int((self.finished_at - self.started_at).total_seconds()))
 
     def finish(self) -> None:
+        """将整轮完成时间更新为当前时间。"""
         self.finished_at = datetime.now()
 
     def to_dict(self) -> Dict[str, Any]:
+        """转换为可写入 JSON 历史的字典。"""
         return {
             "run_id": self.run_id,
             "status": self.status,
@@ -211,6 +257,7 @@ class CycleResult:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "CycleResult":
+        """从历史字典恢复整轮执行结果。"""
         return cls(
             run_id=str(data.get("run_id", "")),
             accounts=[
@@ -231,10 +278,12 @@ class TaskOutcome:
     error: str = ""
 
     def __bool__(self) -> bool:
+        """仅完全成功时返回 True。"""
         return self.status == RunStatus.SUCCESS
 
     @classmethod
     def success(cls, metrics: Optional[Dict[str, Any]] = None) -> "TaskOutcome":
+        """构造成功结果，并可携带任务指标。"""
         return cls(status=RunStatus.SUCCESS, metrics=metrics or {})
 
     @classmethod
@@ -243,6 +292,7 @@ class TaskOutcome:
         metrics: Optional[Dict[str, Any]] = None,
         error: str = "",
     ) -> "TaskOutcome":
+        """构造部分完成结果，并记录未完成原因。"""
         return cls(
             status=RunStatus.PARTIAL,
             metrics=metrics or {},
@@ -255,6 +305,7 @@ class TaskOutcome:
         error: str,
         metrics: Optional[Dict[str, Any]] = None,
     ) -> "TaskOutcome":
+        """构造失败结果，并保留已取得的指标。"""
         return cls(
             status=RunStatus.FAILED,
             metrics=metrics or {},

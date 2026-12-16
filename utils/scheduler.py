@@ -11,6 +11,7 @@ import tasks.runner as task_runner
 import config.accounts as accounts
 import config.settings as settings
 import utils.account_switcher as account_switcher
+from reporting.formatter import format_task_result, status_label
 from reporting.service import ReportingService
 from utils.run_result import (
     AccountResult,
@@ -27,6 +28,7 @@ _reporting_service = None
 
 
 def get_reporting_service() -> ReportingService:
+    """获取进程内复用的报告服务实例。"""
     global _reporting_service
     if _reporting_service is None:
         _reporting_service = ReportingService.from_settings()
@@ -34,11 +36,13 @@ def get_reporting_service() -> ReportingService:
 
 
 def _new_run_id() -> str:
+    """生成包含时间和随机后缀的单轮执行标识。"""
     timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
     return f"{timestamp}-{uuid.uuid4().hex[:8]}"
 
 
 def _failed_task(name: str, error: str) -> TaskResult:
+    """为缺失结果的任务构造失败记录。"""
     now = datetime.now()
     return TaskResult(
         name=name,
@@ -51,6 +55,7 @@ def _failed_task(name: str, error: str) -> TaskResult:
 
 
 def _normalize_tasks(tasks, account_error: str = "") -> List[TaskResult]:
+    """确保看视频和听新闻都有结果，缺失项按账号错误补齐。"""
     reason = account_error or "任务未返回执行结果"
     task_list = list(tasks or [])
     by_name = {item.name: item for item in task_list}
@@ -62,8 +67,8 @@ def _normalize_tasks(tasks, account_error: str = "") -> List[TaskResult]:
 
 def run_all_accounts(reporting_service=None) -> CycleResult:
     """按账号顺序执行全部任务，并记录每个账号的独立结果。"""
-    logger.info("[Scheduler] 开始执行所有账号任务")
     cycle = CycleResult(run_id=_new_run_id())
+    logger.info("[Scheduler] 开始执行所有账号任务：run_id=%s", cycle.run_id)
 
     for account in accounts.ACCOUNTS:
         display_name = account_display_name(account)
@@ -96,26 +101,45 @@ def run_all_accounts(reporting_service=None) -> CycleResult:
                 TaskResult.skipped("听新闻", account_error or "登录失败"),
             ]
 
-        cycle.accounts.append(
-            AccountResult(
-                account_key=account_key(account.get("username", "")),
-                display_name=display_name,
-                login_status=login_status,
-                tasks=tasks,
-                feishu_open_id=str(
-                    account.get("feishu_open_id", "") or ""
-                ).strip(),
-                started_at=started_at,
-                finished_at=datetime.now(),
-                error=account_error,
-            )
+        account_result = AccountResult(
+            account_key=account_key(account.get("username", "")),
+            display_name=display_name,
+            login_status=login_status,
+            tasks=tasks,
+            feishu_open_id=str(
+                account.get("feishu_open_id", "") or ""
+            ).strip(),
+            started_at=started_at,
+            finished_at=datetime.now(),
+            error=account_error,
+        )
+        cycle.accounts.append(account_result)
+
+        task_summary = "；".join(
+            format_task_result(task, include_attempts=True)
+            for task in account_result.tasks
+        )
+        account_log = (
+            logger.info if account_result.is_success else logger.warning
+        )
+        account_log(
+            "[Scheduler] 账号 %s 执行结果：%s；登录：%s；%s",
+            display_name,
+            status_label(account_result.status),
+            status_label(account_result.login_status),
+            task_summary,
         )
 
     cycle.finish()
     logger.info(
-        "[Scheduler] 所有账号任务执行完毕：%s 个成功，%s 个异常",
+        (
+            "[Scheduler] 所有账号任务执行完毕：%s 个成功，"
+            "%s 个部分完成，%s 个失败；run_id=%s"
+        ),
         cycle.accounts_succeeded,
-        cycle.accounts_with_issues,
+        cycle.accounts_partial,
+        cycle.accounts_failed,
+        cycle.run_id,
     )
 
     service = reporting_service or get_reporting_service()
@@ -127,6 +151,7 @@ def run_all_accounts(reporting_service=None) -> CycleResult:
 
 
 def send_weekly_report() -> bool:
+    """按当前历史生成并发送周报，异常时返回 False。"""
     try:
         return get_reporting_service().maybe_send_weekly_report()
     except Exception as exc:

@@ -284,6 +284,30 @@ class VideoTaskTests(unittest.TestCase):
 
         self.assertIn(url, values)
 
+    @patch("tasks.video.logger.warning")
+    @patch("tasks.video.uia.device")
+    @patch(
+        "tasks.video.adb.get_clipboard",
+        side_effect=RuntimeError("OpenClipboard failed"),
+    )
+    def test_device_clipboard_is_first_and_pc_error_logs_once(
+        self,
+        _pc_clipboard,
+        device,
+        warning,
+    ):
+        url = "https://dj.jxnews.com.cn/video?id=3"
+        device.return_value.clipboard = url
+        state = video._new_clipboard_state()
+
+        first = video._clipboard_candidates(state)
+        second = video._clipboard_candidates(state)
+
+        self.assertEqual(first[0], url)
+        self.assertEqual(second[0], url)
+        warning.assert_called_once()
+        self.assertIn("PC 剪贴板不可用", str(warning.call_args))
+
 
 class ListenTaskTests(unittest.TestCase):
     @patch("tasks.listen_news._wait_for_listen_completion")
@@ -355,6 +379,34 @@ class ListenTaskTests(unittest.TestCase):
         self.assertEqual(outcome.status, RunStatus.SUCCESS)
         sleep.assert_called_once_with(600)
 
+    @patch("tasks.listen_news._recover_listen_playback", return_value=True)
+    @patch("tasks.listen_news._listen_status")
+    @patch("tasks.listen_news.uia.exists", return_value=True)
+    @patch("tasks.listen_news.time.sleep")
+    @patch("tasks.listen_news.time.monotonic", return_value=0)
+    def test_listen_wait_fails_after_zero_progress_on_next_ten_minute_poll(
+        self,
+        _monotonic,
+        sleep,
+        _exists,
+        listen_status,
+        recover,
+    ):
+        listen_status.side_effect = [
+            ("ing", 60, 0),
+            ("ing", 60, 0),
+        ]
+
+        outcome = listen_news._wait_for_listen_completion(0)
+
+        self.assertEqual(outcome.status, RunStatus.FAILED)
+        self.assertIn("零进度恢复后仍无进展", outcome.error)
+        recover.assert_called_once()
+        self.assertEqual(
+            [call.args for call in sleep.call_args_list],
+            [(600,), (600,)],
+        )
+
 
 class PointsTests(unittest.TestCase):
     def test_parse_task_statuses_from_webview_nodes(self):
@@ -395,7 +447,11 @@ class PointsTests(unittest.TestCase):
             "去分享": {"progress": 2, "max": 12, "status": "未完成", "completed": False, "raw_progress": "2/12分"},
         }
 
-        points.attach_task_status_metrics([video_result, listen_result], statuses)
+        with patch.object(points.logger, "warning") as warning:
+            points.attach_task_status_metrics(
+                [video_result, listen_result],
+                statuses,
+            )
 
         self.assertEqual(video_result.status, RunStatus.PARTIAL)
         self.assertEqual(video_result.metrics["points_earned"], 2)
@@ -403,6 +459,7 @@ class PointsTests(unittest.TestCase):
         self.assertEqual(listen_result.status, RunStatus.SUCCESS)
         self.assertEqual(listen_result.metrics["points_earned"], 20)
         self.assertEqual(listen_result.error, "")
+        self.assertTrue(warning.called)
 
 
 if __name__ == "__main__":

@@ -3,35 +3,38 @@ from datetime import datetime
 from html import escape
 from typing import Any, Dict, List, Optional
 
-from utils.run_result import AccountResult, CycleResult, RunStatus, TaskResult
-
-
-_STATUS_LABELS = {
-    RunStatus.SUCCESS: "成功",
-    RunStatus.PARTIAL: "部分完成",
-    RunStatus.FAILED: "失败",
-    RunStatus.SKIPPED: "未执行",
-}
-
-
-def _status_label(status: str) -> str:
-    return _STATUS_LABELS.get(status, status)
+from utils.run_result import (
+    AccountResult,
+    CycleResult,
+    RunStatus,
+    TaskResult,
+    status_label,
+)
 
 
 def format_time(value: datetime) -> str:
+    """将时间格式化为消息中使用的年月日和时分。"""
     return value.strftime("%Y-%m-%d %H:%M")
 
 
 def _format_period(start: datetime, end: datetime) -> str:
+    """将统计区间格式化为紧凑的月日范围。"""
     return f"{start.strftime('%m/%d')} - {end.strftime('%m/%d')}"
 
 
-def _task_line(task: TaskResult) -> str:
-    status = _status_label(task.status)
+def format_task_result(
+    task: TaskResult,
+    include_attempts: bool = False,
+) -> str:
+    """格式化单个任务的状态、进度、积分和错误信息。"""
+    status = status_label(task.status)
+    attempt_text = ""
+    if include_attempts and task.attempts != 1:
+        attempt_text = f"（尝试 {task.attempts} 次）"
     metrics = task.metrics or {}
     if task.name == "看视频" and "watch_progress" in metrics:
         line = (
-            f"{task.name}：{status}，看视频 "
+            f"{task.name}：{status}{attempt_text}，看视频 "
             f"{metrics.get('watch_progress', 0)}/{metrics.get('watch_max', 10)}，去分享 "
             f"{metrics.get('share_progress', 0)}/{metrics.get('share_max', 12)}"
         )
@@ -40,20 +43,24 @@ def _task_line(task: TaskResult) -> str:
         shared = metrics.get("shared", 0)
         share_target = metrics.get("share_target", 0)
         line = (
-            f"{task.name}：{status}，看视频 {metrics['watched']}/{watch_target}，"
+            f"{task.name}：{status}{attempt_text}，看视频 "
+            f"{metrics['watched']}/{watch_target}，"
             f"去分享 {shared}/{share_target}"
         )
     elif task.name == "听新闻" and "points_task_progress" in metrics:
         line = (
-            f"{task.name}：{status}，积分任务 "
+            f"{task.name}：{status}{attempt_text}，积分任务 "
             f"{metrics['points_task_progress']}/{metrics['points_task_max']} 分"
         )
         if "minutes" in metrics:
             line += f"，累计收听 {metrics['minutes']} 分钟"
     elif task.name == "听新闻" and "minutes" in metrics and "target" in metrics:
-        line = f"{task.name}：{status}，{metrics['minutes']}/{metrics['target']} 分钟"
+        line = (
+            f"{task.name}：{status}{attempt_text}，"
+            f"{metrics['minutes']}/{metrics['target']} 分钟"
+        )
     else:
-        line = f"{task.name}：{status}"
+        line = f"{task.name}：{status}{attempt_text}"
     points_earned = metrics.get("points_earned")
     if points_earned is not None:
         points_expected = metrics.get("points_expected")
@@ -67,6 +74,7 @@ def _task_line(task: TaskResult) -> str:
 
 
 def _account_heading(account) -> str:
+    """生成账号标题，配置 open_id 时生成飞书 @ 标签。"""
     open_id = str(getattr(account, "feishu_open_id", "") or "").strip()
     if not open_id:
         return account.display_name
@@ -76,12 +84,13 @@ def _account_heading(account) -> str:
 
 
 def _account_lines(account) -> List[str]:
+    """将账号登录状态和全部任务结果转换为多行文本。"""
     lines = [_account_heading(account)]
-    lines.append(f"- 登录：{_status_label(account.login_status)}")
+    lines.append(f"- 登录：{status_label(account.login_status)}")
     if account.error:
         lines.append(f"- 账号异常：{account.error}")
     for task in account.tasks:
-        lines.append(f"- {_task_line(task)}")
+        lines.append(f"- {format_task_result(task)}")
     return lines
 
 
@@ -89,6 +98,7 @@ def build_failure_message(
     cycle: CycleResult,
     accounts: Optional[List[AccountResult]] = None,
 ) -> str:
+    """生成每日关键任务异常通知；可只列出需要处理的账号。"""
     selected_accounts = list(
         cycle.accounts if accounts is None else accounts
     )
@@ -112,6 +122,7 @@ def build_failure_message(
 
 
 def build_recovery_message(cycle: CycleResult) -> str:
+    """生成整轮任务恢复成功的消息。"""
     lines = [
         "【大江任务已恢复】",
         f"时间：{format_time(cycle.started_at)} - {format_time(cycle.finished_at)}",
@@ -125,6 +136,7 @@ def build_recovery_message(cycle: CycleResult) -> str:
 
 
 def _aggregate_weekly(cycles: List[CycleResult]) -> Dict[str, Dict[str, Any]]:
+    """按账号汇总周统计、任务指标和最近异常。"""
     aggregated: Dict[str, Dict[str, Any]] = {}
     for cycle in sorted(cycles, key=lambda item: item.started_at):
         for account in cycle.accounts:
@@ -173,7 +185,7 @@ def _aggregate_weekly(cycles: List[CycleResult]) -> Dict[str, Dict[str, Any]]:
                 if task.status != RunStatus.SUCCESS:
                     issue = (
                         f"{cycle.started_at.strftime('%m/%d')} "
-                        f"{task.name} {_status_label(task.status)}"
+                        f"{task.name} {status_label(task.status)}"
                     )
                     if task.error:
                         issue += f"：{task.error}"
@@ -186,6 +198,7 @@ def build_weekly_message(
     start: datetime,
     end: datetime,
 ) -> str:
+    """生成账号级周报，统计执行轮次、成功率和任务总量。"""
     lines = [
         "【大江任务周报】",
         f"统计周期：{_format_period(start, end)}",

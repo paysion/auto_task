@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 def _adb_prefix() -> str:
+    """返回当前设备对应的 ADB 命令前缀。"""
     return f'"{settings.ADB_EXECUTABLE}" -s {settings.DEVICE}'
 
 
@@ -31,6 +32,7 @@ def cmd(command: str) -> subprocess.CompletedProcess:
 
 # 点击
 def tap(x: int, y: int) -> None:
+    """点击屏幕指定坐标，并保留短暂延迟等待界面响应。"""
     cmd(f"shell input tap {x} {y}")
     # 点击后延迟1秒
     logger.info("[adb shell] tap (%s, %s)", x, y)
@@ -39,6 +41,7 @@ def tap(x: int, y: int) -> None:
 
 # 滑动
 def swipe(x1: int, y1: int, x2: int, y2: int, duration: int = 300) -> None:
+    """从起点滑动到终点，duration 表示滑动持续时间（毫秒）。"""
     cmd(f"shell input swipe {x1} {y1} {x2} {y2} {duration}")
     # 点击后延迟1秒
     logger.info("[adb shell] swipe (%s, %s) -> (%s, %s)", x1, y1, x2, y2)
@@ -66,6 +69,7 @@ def screencap() -> "np.ndarray":
 
 # 模拟真实人类滑动
 def human_swipe() -> None:
+    """在当前屏幕执行一次距离和时长略有随机的向上滑动。"""
     start_y = random.randint(1200, 1500)
     end_y = random.randint(300, 500)
     duration = random.randint(250, 380)
@@ -92,12 +96,8 @@ def back() -> None:
 
 # 获取剪切板
 def get_clipboard() -> str:
-    """直接获取PC剪贴板内容（MuMu与PC共享剪贴板）"""
-    try:
-        return pyperclip.paste()
-    except Exception as e:
-        logger.error("获取剪贴板失败: %s", e)
-        return ""
+    """读取 PC 剪贴板；失败时由调用方记录并尝试设备端兜底。"""
+    return pyperclip.paste()
 
 
 # 打开分享链接
