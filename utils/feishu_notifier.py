@@ -16,6 +16,8 @@ class FeishuNotificationError(RuntimeError):
 
 
 class FeishuNotifier:
+    """封装飞书自定义机器人的签名、重试和脱敏发送逻辑。"""
+
     def __init__(
         self,
         webhook: str,
@@ -25,6 +27,7 @@ class FeishuNotifier:
         retry_delay: float = 1.0,
         session: Optional[requests.Session] = None,
     ):
+        """初始化机器人地址、签名密钥和重试参数。"""
         self.webhook = webhook
         self.secret = secret
         self.timeout = timeout
@@ -34,6 +37,7 @@ class FeishuNotifier:
 
     @staticmethod
     def _signature(timestamp: str, secret: str) -> str:
+        """按飞书规则生成时间戳签名。"""
         string_to_sign = f"{timestamp}\n{secret}"
         digest = hmac.new(
             string_to_sign.encode("utf-8"),
@@ -42,6 +46,7 @@ class FeishuNotifier:
         return base64.b64encode(digest).decode("utf-8")
 
     def _payload(self, text: str) -> Dict[str, Any]:
+        """构造文本消息请求体，配置密钥时附加时间和签名。"""
         payload = {
             "msg_type": "text",
             "content": {"text": text},
@@ -53,6 +58,7 @@ class FeishuNotifier:
         return payload
 
     def _safe_error(self, exc: Exception) -> str:
+        """从异常文本中移除 webhook 和签名密钥。"""
         message = str(exc)
         if self.webhook:
             message = message.replace(self.webhook, "<feishu-webhook>")
@@ -64,6 +70,7 @@ class FeishuNotifier:
         return message
 
     def send_text(self, text: str) -> bool:
+        """发送文本消息；失败时重试，最终仍失败则抛出异常。"""
         if not self.webhook:
             raise FeishuNotificationError("未配置飞书 webhook")
 

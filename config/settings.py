@@ -111,6 +111,7 @@ LISTEN_PLAY_BTN_PATH = "templates/buttons/listen_play_btn.png"
 # 通知与调度配置（非敏感）
 # ------------------------------
 def _load_bool_env(name, default):
+    """读取布尔型环境变量，常见假值均视为 False。"""
     raw = os.getenv(name, "").strip().lower()
     if not raw:
         return default
@@ -118,6 +119,7 @@ def _load_bool_env(name, default):
 
 
 def _load_int_env(name, default):
+    """读取整数型环境变量，非整数配置会抛出明确异常。"""
     raw = os.getenv(name, "").strip()
     if not raw:
         return default

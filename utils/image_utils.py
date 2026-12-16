@@ -2,6 +2,7 @@ import cv2
 
 # 编码为 PNG 二进制
 def encode_png(img):
+    """将 OpenCV 图像编码为 PNG 字节串。"""
     _, encoded_img = cv2.imencode(".png", img)
     return encoded_img.tobytes()
 

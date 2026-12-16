@@ -9,6 +9,7 @@ logger = logging.getLogger(__name__)
 
 def find_template(screen: "np.ndarray", template_path: str,
                   threshold: float = 0.8) -> Tuple[Optional[int], Optional[int], Optional[float]]:
+    """使用灰度模板匹配定位图片中心，低于阈值时返回空结果。"""
     if not os.path.exists(template_path):
         raise FileNotFoundError(f"模板文件不存在: {template_path}")
 

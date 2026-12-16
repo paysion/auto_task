@@ -34,14 +34,18 @@ class LoginCredentialError(NonRetryableError):
 
 @dataclass(frozen=True)
 class AccountSwitchResult:
+    """账号切换结果，可通过布尔判断是否切换成功。"""
+
     success: bool
     error: str = ""
 
     def __bool__(self) -> bool:
+        """成功时返回 True，便于兼容原有布尔调用。"""
         return self.success
 
 
 def _non_retryable_login_error(toast: str) -> str:
+    """识别凭据错误和登录限流提示，返回不可重试原因。"""
     message = str(toast or "").strip()
     if not message:
         return ""

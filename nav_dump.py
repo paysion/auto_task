@@ -18,6 +18,7 @@ OUT_DIR = os.path.join(os.path.dirname(__file__), "dump_ui")
 
 
 def dump(d, label):
+    """导出当前页面 XML，并生成可按控件属性定位的摘要文件。"""
     os.makedirs(OUT_DIR, exist_ok=True)
     xml = d.dump_hierarchy()
     with open(os.path.join(OUT_DIR, f"{label}.xml"), "w", encoding="utf-8") as f:
@@ -54,6 +55,7 @@ def dump(d, label):
 
 
 def main():
+    """依次点击底部导航并保存各页面 UI 快照。"""
     d = u2.connect(DEVICE)
     info = d.info
     print(f"device={info.get('productName')} screen={info.get('displayWidth')}x{info.get('displayHeight')} pkg={d.app_current().get('package')}")

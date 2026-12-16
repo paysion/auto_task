@@ -18,6 +18,7 @@ OUT_DIR = os.path.join(os.path.dirname(__file__), "dump_ui")
 
 
 def main():
+    """连接当前设备，导出 UI 层次和可定位控件清单。"""
     label = sys.argv[1] if len(sys.argv) > 1 else "current"
     os.makedirs(OUT_DIR, exist_ok=True)
 

@@ -20,6 +20,7 @@ class MuMuError(RuntimeError):
 
 
 def _creation_flags() -> int:
+    """返回隐藏子进程窗口所需的 Windows 创建标志。"""
     return getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -29,6 +30,7 @@ def _run_command(
     description: str,
     warn_on_error: bool = True,
 ) -> Optional[subprocess.CompletedProcess]:
+    """执行外部命令，统一处理超时、返回码和输出日志。"""
     logger.debug("[MuMu] %s: %s", description, command)
     try:
         result = subprocess.run(
@@ -64,6 +66,7 @@ def _run_command(
 
 
 def _manager_binary() -> str:
+    """校验并返回已配置的 MuMuManager 可执行文件路径。"""
     manager_path = settings.MUMU_MANAGER_PATH.strip()
     if not manager_path:
         raise MuMuError("未配置 MUMU_MANAGER_PATH")
@@ -73,6 +76,7 @@ def _manager_binary() -> str:
 
 
 def _adb_binary() -> str:
+    """解析 ADB 可执行文件路径，支持绝对路径和 PATH 查找。"""
     configured = settings.ADB_EXECUTABLE.strip() or "adb"
     if os.path.isabs(configured) or os.sep in configured or "/" in configured:
         if not os.path.isfile(configured):
@@ -91,6 +95,7 @@ def _run_manager(
     timeout: Optional[int] = None,
     warn_on_error: bool = True,
 ) -> Optional[subprocess.CompletedProcess]:
+    """使用 MuMuManager 执行一条管理命令。"""
     return _run_command(
         [_manager_binary(), *arguments],
         timeout=timeout or settings.MUMU_COMMAND_TIMEOUT,
@@ -105,6 +110,7 @@ def _run_adb(
     timeout: int = 10,
     warn_on_error: bool = True,
 ) -> Optional[subprocess.CompletedProcess]:
+    """使用当前配置的 ADB 执行一条命令。"""
     return _run_command(
         [_adb_binary(), *arguments],
         timeout=timeout,
@@ -114,6 +120,7 @@ def _run_adb(
 
 
 def _process_running(image_name: str) -> bool:
+    """检查 Windows 进程列表中是否存在指定进程。"""
     result = _run_command(
         ["tasklist", "/FI", f"IMAGENAME eq {image_name}", "/NH"],
         timeout=10,
@@ -127,6 +134,7 @@ def _process_running(image_name: str) -> bool:
 
 
 def _device_state(device: str) -> str:
+    """读取 ADB 设备状态，未连接或查询失败时返回空字符串。"""
     result = _run_adb(
         ["-s", device, "get-state"],
         description=f"检查设备状态 {device}",
@@ -139,6 +147,7 @@ def _device_state(device: str) -> str:
 
 
 def _connect_device(device: str) -> None:
+    """设备尚未就绪时尝试执行 ADB connect。"""
     if _device_state(device) == "device":
         return
     result = _run_adb(

@@ -18,6 +18,8 @@ _DAILY_REQUIRED_TASK = "听新闻"
 
 
 class ReportingService:
+    """负责历史落盘、每日异常通知和周报发送策略。"""
+
     def __init__(
         self,
         notifier=None,
@@ -28,6 +30,7 @@ class ReportingService:
         weekly_weekday: int = 0,
         weekly_time: str = "09:00",
     ):
+        """初始化通知器、历史存储、状态存储和周报计划。"""
         self.notifier = notifier
         self.history = history or RunHistoryStore("logs/run_history.jsonl")
         self.state = state or NotificationStateStore(
@@ -40,6 +43,7 @@ class ReportingService:
 
     @staticmethod
     def _parse_time(value: str) -> time:
+        """解析 HH:MM 周报时间，非法配置回退到 09:00。"""
         try:
             hour, minute = (int(part) for part in value.split(":", 1))
             return time(hour=hour, minute=minute)
@@ -49,10 +53,12 @@ class ReportingService:
 
     @property
     def can_notify(self) -> bool:
+        """当前是否已启用通知并配置了通知器。"""
         return self.enabled and self.notifier is not None
 
     @staticmethod
     def _needs_daily_alert(account) -> bool:
+        """判断账号是否因登录或听新闻失败需要每日告警。"""
         if account.login_status != RunStatus.SUCCESS:
             return True
         listen_task = next(
@@ -66,6 +72,7 @@ class ReportingService:
         return listen_task is None or listen_task.status != RunStatus.SUCCESS
 
     def after_cycle(self, cycle: CycleResult) -> None:
+        """记录整轮结果，按需发送异常通知和到期周报。"""
         state = self.state.load()
         previous_run_id = state.get("last_cycle_run_id")
         if previous_run_id == cycle.run_id:
@@ -101,6 +108,7 @@ class ReportingService:
         self.state.save(state)
 
     def _weekly_due(self, now: datetime) -> datetime:
+        """计算当前时间之前最近一个应发送的周报周期。"""
         days_since = (now.weekday() - self.weekly_weekday) % 7
         due = datetime.combine(
             (now - timedelta(days=days_since)).date(),
@@ -115,6 +123,7 @@ class ReportingService:
         now: datetime,
         state: Dict[str, Any],
     ) -> bool:
+        """满足周期条件且未发送过时发送周报，并更新状态。"""
         due = self._weekly_due(now)
         period_key = due.isoformat(timespec="minutes")
         if state.get("last_weekly_report_period") == period_key:
@@ -133,6 +142,7 @@ class ReportingService:
         return True
 
     def maybe_send_weekly_report(self, now: Optional[datetime] = None) -> bool:
+        """检查并发送周报，成功发送时持久化去重状态。"""
         if not self.can_notify or not self.weekly_enabled:
             return False
         now = now or datetime.now()
@@ -143,6 +153,7 @@ class ReportingService:
         return sent
 
     def notify_fatal_error(self, error: Exception) -> None:
+        """发送脚本级致命异常通知，发送失败只记录日志。"""
         if not self.can_notify:
             return
         message = (
@@ -158,6 +169,7 @@ class ReportingService:
 
     @classmethod
     def from_settings(cls) -> "ReportingService":
+        """根据环境配置构造报告服务及飞书通知器。"""
         import config.settings as settings
 
         notifier = None

@@ -22,6 +22,7 @@ OUT = os.path.join(os.path.dirname(__file__), "dump_ui")
 
 
 def dump(d, label):
+    """将当前 UI 层次保存为 XML 和可定位控件摘要。"""
     os.makedirs(OUT, exist_ok=True)
     xml = d.dump_hierarchy()
     with open(os.path.join(OUT, f"{label}.xml"), "w", encoding="utf-8") as f:
@@ -51,6 +52,7 @@ def dump(d, label):
 
 
 def main():
+    """执行命令行指定动作，等待界面稳定后导出 UI。"""
     if len(sys.argv) < 2:
         print("usage: python step.py LABEL [action ...]")
         return

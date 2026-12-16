@@ -40,6 +40,7 @@ def run_once(manage_emulator: bool = False) -> int:
 
 
 def _parse_args(argv=None):
+    """解析一次性执行、模拟器托管和周报命令参数。"""
     parser = argparse.ArgumentParser(description="大江新闻自动化任务")
     parser.add_argument(
         "--once",
@@ -60,6 +61,7 @@ def _parse_args(argv=None):
 
 
 def main(argv=None) -> int:
+    """初始化日志并按参数进入一次性、周报或常驻调度模式。"""
     setup_logging()
     args = _parse_args(argv)
 

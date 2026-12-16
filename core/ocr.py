@@ -46,9 +46,11 @@ def _is_quota_exhausted(res) -> bool:
     return res.get("error_code") == 17
 
 def _is_success(res) -> bool:
+    """判断百度 OCR 响应是否包含有效识别结果。"""
     return "words_result" in res
 
 def ocr_image(image_bytes: bytes) -> str:
+    """按账号顺序轮换调用百度 OCR，返回清洗后的识别文本。"""
     global _current_account
 
     img_b64 = base64.b64encode(image_bytes)
@@ -86,9 +88,7 @@ def ocr_image(image_bytes: bytes) -> str:
 
 # 识别听新闻的分钟数
 def ocr_minutes():
-    """
-    unknown表示未识别，done表示已完成，ing表示正在进行
-    """
+    """识别听新闻进度，返回状态、剩余分钟和已听分钟。"""
     image = adb.screencap()
     image_bytes = image_utils.encode_png(image)
     res_ocr = ocr_image(image_bytes)
@@ -109,6 +109,7 @@ def ocr_minutes():
 
 # 裁剪右下角区域，匹配”分享”字样来判断是否在视频界面
 def ocr_watching_video():
+    """通过右下角区域是否出现“分享”判断当前是否位于视频页。"""
     image = adb.screencap()
     cropped = image_utils.crop(image, 800, 1200, 900, 1550)
     image_bytes = image_utils.encode_png(cropped)
@@ -118,6 +119,7 @@ def ocr_watching_video():
 
 # 识别弹出的未登录弹窗
 def ocr_unlogin_popup():
+    """识别当前页面是否出现未登录积分提示弹窗。"""
     image = adb.screencap()
     image_bytes = image_utils.encode_png(image)
     res_ocr = ocr_image(image_bytes)

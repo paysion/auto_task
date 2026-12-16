@@ -5,6 +5,7 @@ logger = logging.getLogger(__name__)
 
 # 清洗ocr识别的结果
 def clean_ocr_text(ocr_json):
+    """合并 OCR 文本行，并过滤无意义的短符号行。"""
     if "words_result" not in ocr_json:
         return ""
 
@@ -26,6 +27,7 @@ def clean_ocr_text(ocr_json):
 
 # 匹配文中中的“已听xx分钟”，eg:火灾高市已听82分钟下跌突袭
 def match_listened_minutes(text):
+    """从 OCR 文本中提取“已听 X 分钟”，未匹配时返回 -1。"""
     match = re.search(r'已听(\d+)分钟', text)
     if match:
         return int(match.group(1))
@@ -60,6 +62,7 @@ def extract_topics(text: str):
 
 
 def clean_topic(topic):
+    """清理 OCR 话题中残留的搜索、阅读和参与统计文字。"""
     # "关键字搜索搜索"前面的文本全部删除,包括"搜索"
     topic = re.sub(r'^.*?关键字搜索搜索', '', topic)
 
@@ -116,4 +119,5 @@ def extract_topics_from_ocr(ocr_text):
 
 # 检查url是否是https://dj.jxnews.com.cn/开头的
 def check_url(url):
+    """判断链接是否属于大江新闻分享域名。"""
     return url.startswith("https://dj.jxnews.com.cn/")

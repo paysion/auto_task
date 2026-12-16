@@ -13,6 +13,7 @@ import json
 # ]
 
 def _load_accounts():
+    """从环境变量读取并校验账号 JSON 数组。"""
     raw = os.getenv("ACCOUNTS", "").strip()
     if not raw:
         return []
